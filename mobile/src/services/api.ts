@@ -1,0 +1,91 @@
+import { Platform, Linking } from 'react-native';
+import { API_BASE } from '../constants/config';
+import { FALLBACK_CATALOG } from '../data/catalog';
+import type { Catalog, Extras, Output, PickedFile, RunResult } from '../types';
+
+async function getJson<T>(path: string): Promise<T | null> {
+  try {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 5000);
+    const res = await fetch(`${API_BASE}${path}`, { signal: controller.signal });
+    clearTimeout(timer);
+    if (!res.ok) return null;
+    return (await res.json()) as T;
+  } catch {
+    return null;
+  }
+}
+
+export async function getCatalog(): Promise<Catalog> {
+  const remote = await getJson<Catalog>('/api/tools');
+  if (remote?.tools?.length) return remote;
+  return {
+    tools: FALLBACK_CATALOG.tools as unknown as Catalog['tools'],
+    categories: FALLBACK_CATALOG.categories as unknown as Catalog['categories'],
+    hindiChips: FALLBACK_CATALOG.hindiChips as unknown as Catalog['hindiChips'],
+  };
+}
+
+export async function getExtras(): Promise<Extras> {
+  const remote = await getJson<Extras>('/api/catalog/extras');
+  if (remote) return remote;
+  return {
+    typingLessons: FALLBACK_CATALOG.typingLessons as unknown as Extras['typingLessons'],
+    idCardTemplates: [...FALLBACK_CATALOG.idCardTemplates] as string[],
+    bioDataTemplates: [...FALLBACK_CATALOG.bioDataTemplates] as string[],
+    bannerIcons: [...FALLBACK_CATALOG.bannerIcons] as string[],
+    resumeDesigns: FALLBACK_CATALOG.resumeDesigns as unknown as Extras['resumeDesigns'],
+  };
+}
+
+async function appendFile(fd: FormData, key: string, file: PickedFile) {
+  if (Platform.OS === 'web') {
+    try {
+      const res = await fetch(file.uri);
+      const blob = await res.blob();
+      fd.append(key, blob, file.name);
+      return;
+    } catch {
+      /* fall through */
+    }
+  }
+  fd.append(key, { uri: file.uri, name: file.name, type: file.type || 'application/octet-stream' } as unknown as Blob);
+}
+
+export async function runTool(
+  toolId: string,
+  values: Record<string, string | boolean>,
+  files: Record<string, PickedFile[]> = {},
+): Promise<RunResult> {
+  const fd = new FormData();
+  for (const [k, v] of Object.entries(values)) if (v !== undefined && v !== null) fd.append(k, String(v));
+  for (const [k, list] of Object.entries(files)) for (const f of list) await appendFile(fd, k, f);
+  const res = await fetch(`${API_BASE}/api/tools/${toolId}`, { method: 'POST', body: fd });
+  const json = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error(json.error || `Request failed (${res.status})`);
+  return json as RunResult;
+}
+
+export async function downloadOutput(output: Output) {
+  if (Platform.OS === 'web') {
+    const a = document.createElement('a');
+    a.href = output.url;
+    a.download = output.name;
+    a.target = '_blank';
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    return;
+  }
+  const FileSystem = await import('expo-file-system/legacy');
+  const Sharing = await import('expo-sharing');
+  const ext = output.name.split('.').pop() || 'png';
+  const dest = `${FileSystem.cacheDirectory}${Date.now()}-${output.name}`;
+  await FileSystem.downloadAsync(output.url, dest);
+  if (await Sharing.isAvailableAsync()) await Sharing.shareAsync(dest, { mimeType: output.mime, dialogTitle: output.name });
+  else await Linking.openURL(output.url);
+}
+
+export async function ping(): Promise<boolean> {
+  return (await getJson<{ ok: boolean }>('/api/health'))?.ok === true;
+}

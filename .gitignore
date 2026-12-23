@@ -1,0 +1,9 @@
+node_modules/
+dist/
+.expo/
+backend/data/uploads/
+backend/data/jobs.json
+backend/.env
+mobile/.env
+*.log
+.DS_Store

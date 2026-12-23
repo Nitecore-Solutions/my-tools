@@ -1,0 +1,20 @@
+{
+  "name": "bharat-job-tool",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Bharat Job Result Tool — Expo mobile client + Express/Vercel backend",
+  "scripts": {
+    "start": "npm --prefix mobile start",
+    "web": "npm --prefix mobile run web",
+    "android": "npm --prefix mobile run android",
+    "typecheck": "npm --prefix mobile run typecheck",
+    "export:web": "npm --prefix mobile run export:web",
+    "backend": "npm --prefix backend start",
+    "test:backend": "npm --prefix backend test",
+    "serve:web": "node docs/serve.js",
+    "test:ui": "node docs/ui-e2e-all.js"
+  },
+  "devDependencies": {
+    "playwright": "^1.66.0"
+  }
+}

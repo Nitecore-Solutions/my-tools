@@ -1,0 +1,28 @@
+{
+  "name": "bharat-job-tool-backend",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Bharat Job Result Tool API — Express, MongoDB Atlas, Cloudinary, Vercel serverless",
+  "main": "src/index.js",
+  "scripts": {
+    "dev": "node --watch src/index.js",
+    "start": "node src/index.js",
+    "test": "node --test tests/*.test.js",
+    "test:e2e": "node --test tests/e2e.test.js",
+    "upload:templates": "node scripts/upload-templates.js"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "dependencies": {
+    "cloudinary": "^2.5.1",
+    "cors": "^2.8.5",
+    "dotenv": "^16.4.7",
+    "express": "^4.21.2",
+    "mongoose": "^8.10.0",
+    "multer": "^2.0.2",
+    "pdf-lib": "^1.17.1",
+    "pdf-to-img": "^4.5.0",
+    "sharp": "^0.34.1"
+  }
+}
