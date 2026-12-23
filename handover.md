@@ -3,7 +3,7 @@
 **Prepared:** 2026-12-23  
 **Workspace:** `F:\Company-Nitecore\tool-app`  
 **Version:** 1.0.0 (private monorepo-style project, no git repository)  
-**Status:** Functional locally; backend API tests 21/21 passing, TypeScript typecheck passing, previous full UI E2E 26/26 passing (12 Dec 2026). Cloud deployment not yet performed.
+**Status:** Connected to live MongoDB Atlas (`cluster0.o8v0een`) and Cloudinary (`majztkd8`); all 21 backend API tests and 26/26 browser UI tests pass against those services (23 Dec 2026). 27 canonical templates/brand assets uploaded to Cloudinary. Local git repository initialized with an initial commit; no git remote, no Vercel/Play Store deployment yet.
 
 ---
 
@@ -130,8 +130,8 @@ Root `package.json` scripts:
 | `npm run typecheck` | `tsc --noEmit` in `mobile/` | TypeScript strict mode |
 | `npm run export:web` | `expo export --platform web` | Outputs to `mobile/dist` |
 | `npm run test:backend` | `node --test tests/*.test.js` | 21 tests, all 26 tools |
-| `npm run serve:web` | `node docs/serve.js` | Serves `mobile/dist` on `:8081` — **see path issue in §11** |
-| `npm run test:ui` | `node docs/ui-e2e-all.js` | 26 headless Chrome cases — **see path issue in §11** |
+| `npm run serve:web` | `node docs/serve.js` | Serves `mobile/dist` on `:8081` (portable `__dirname`-based root) |
+| `npm run test:ui` | `node docs/ui-e2e-all.js` | 26 headless Chrome cases; auto-detects system Chrome or `CHROME_PATH` |
 
 Typical local workflow:
 ```powershell
@@ -154,6 +154,8 @@ For a physical device on the LAN, set `EXPO_PUBLIC_API_BASE_URL=http://<PC-LAN-I
 ## 6. Configuration
 
 ### Backend (`backend/.env`, copy from `.env.example`; none required for local mode)
+
+`backend/.env` is currently populated with live Atlas + Cloudinary credentials (gitignored, never commit it). The Atlas password contains `@` characters and **must stay URL-encoded** (`nitecore%40%40%40solutions`) in `MONGODB_URI`.
 
 | Variable | Default | Purpose |
 | --- | --- | --- |
@@ -255,43 +257,45 @@ See `DEPLOY.md` for the full click-by-click guide. Summary:
 
 ---
 
-## 10. Verification status
+## 10. Verification status (live Atlas + Cloudinary, 23 Dec 2026)
 
 | Check | Command | Result |
 | --- | --- | --- |
-| Backend E2E | `npm run test:backend` | **21/21 passed** (re-run 2026-12-23, ~13 s); validates all 26 tools, output URLs, image dimensions via `sharp`, `%PDF` magic bytes, job lookup/history, 400/404 handling |
-| Mobile typecheck | `npm run typecheck` | **PASS** (re-run 2026-12-23) |
-| Mobile web export | `npm run export:web` | PASS (12 Dec 2026; 3 bundles, 16 assets in `mobile/dist`) |
-| Browser UI E2E | `npm run test:ui` | 26/26 passed, 0 page/console errors (12 Dec 2026; requires `serve:web` + `backend` first) |
-| Full report | `docs/TEST_REPORT.md` | Screenshot audit: 60 JPEGs, 59 distinct screens; intentional approximations listed |
+| Connectivity | `GET /api/health` | `storage: cloudinary`, `database: mongodb`, `tools: 26` |
+| Backend E2E | `npm run test:backend` | **21/21 passed** (~66 s with live providers); validates all 26 tools, Cloudinary output URLs, image dimensions via `sharp`, `%PDF` magic bytes, MongoDB job lookup/history, 400/404 handling |
+| Mobile typecheck | `npm run typecheck` | **PASS** (strict TypeScript) |
+| Mobile web export | `npm run export:web` | **PASS** (3 bundles, 16 assets in `mobile/dist`) |
+| Browser UI E2E | `npm run test:ui` | **26/26 passed, 0 page/console errors** (requires `serve:web` + `backend` running first) |
+| Cloudinary templates | `npm run upload:templates` (in `backend/`) | **27 canonical templates/brand assets** uploaded under `bharat-job-tool/templates/` and `bharat-job-tool/brand/`; inventory in `backend/data/cloudinary-templates.json` |
 
-Generated test artifacts: 206 files in `backend/data/uploads/`, 249 job records in `backend/data/jobs.json` (both gitignored), and `docs/fail-*.png` screenshots left over from earlier failed UI runs even though the final UI run passed.
+Fixes made to support live providers:
+- `backend/src/store.js` `toPlain()` now uses `doc.toObject()` for Mongoose documents (object spread dropped schema paths such as `jobId`, breaking every job-based test).
+- `backend/tests/e2e.test.js` `test.after()` calls `store.close()` so `node --test` exits cleanly with an open MongoDB connection.
+- `docs/serve.js` and `docs/ui-e2e-all.js` now derive paths from `__dirname` and auto-detect system Chrome.
+
+Generated test artifacts: 206 legacy local files in `backend/data/uploads/`, 249 legacy job records in `backend/data/jobs.json` (both gitignored), 86 live job documents in MongoDB, and `docs/fail-*.png` screenshots from earlier failed UI runs.
+
+**Git state:** `git init` + initial commit `f97d5e6` on `master` (70 files). `.env` files and generated data are ignored. **No remote configured**, so nothing has been pushed.
 
 ---
 
 ## 11. Known issues, gotchas & technical debt
 
-**Priority — fix before running the UI test harness in this workspace:**
+**Priority — fix before exposing publicly:**
 
-1. **Hardcoded old path with a space.** The docs and two scripts reference `F:\Company-Nitecore\tool app` (space), but the actual folder is `F:\Company-Nitecore\tool-app` (hyphen):
-   - `docs/serve.js` line 5 (`root = 'F:\\Company-Nitecore\\tool app\\mobile\\dist'`) → `npm run serve:web` will 404 everything.
-   - `docs/ui-e2e-all.js` lines 4–6 (`IMG`, `PDF`, `OUT`) → `npm run test:ui` will fail on file uploads/screenshots.
-   - `README.md`, `DEPLOY.md`, `docs/TEST_REPORT.md` contain the same stale path in prose/commands.
-   Recommended fix: derive paths from `__dirname` (`path.resolve(__dirname, '..', 'mobile', 'dist')` etc.) so the tools are portable, and update docs to `tool-app`.
+1. **`action.endpoint` in `backend/src/catalog.js` is stale for 21 of 26 tools.** The API is `POST /api/tools/:id` keyed on the catalog `id`, and `mobile/src/services/api.ts` correctly calls `/api/tools/${toolId}`. Only `add-name-date`, `image-to-pdf`, `pdf-editor`, `compress-pdf`, `remove-background` match. Examples: `photo-signature-joiner` declares `/api/tools/join-photo-signature`, all 6 govt tools declare `/api/tools/govt-resizer`, `age-calculator` declares `/api/tools/age`. Anyone calling `action.endpoint` directly gets 404. Fix by setting `endpoint: '/api/tools/' + id` (or removing the field) and regenerating `mobile/src/data/catalog.ts`.
 
-2. **`action.endpoint` in `backend/src/catalog.js` is stale for 21 of 26 tools.** The API is `POST /api/tools/:id` keyed on the catalog `id`, and `mobile/src/services/api.ts` correctly calls `/api/tools/${toolId}`. Only `add-name-date`, `image-to-pdf`, `pdf-editor`, `compress-pdf`, `remove-background` match. Examples: `photo-signature-joiner` declares `/api/tools/join-photo-signature`, all 6 govt tools declare `/api/tools/govt-resizer`, `age-calculator` declares `/api/tools/age`. Anyone calling `action.endpoint` directly gets 404. Fix by setting `endpoint: '/api/tools/' + id` (or removing the field) and regenerating `mobile/src/data/catalog.ts`.
-
-3. **`mobile/src/data/catalog.ts` is a manual auto-generated snapshot** of `backend/src/catalog.js`. There is no regeneration script in `package.json`. If the backend catalog changes, this fallback drifts and offline launches show stale tools/fields/templates.
+2. **`mobile/src/data/catalog.ts` is a manual auto-generated snapshot** of `backend/src/catalog.js`. There is no regeneration script in `package.json`. If the backend catalog changes, this fallback drifts and offline launches show stale tools/fields/templates.
 
 **Functional approximations / limitations (documented as intentional in `docs/TEST_REPORT.md`):**
 
-4. `pdf.js` uses `pdf-lib` standard Helvetica fonts and strips all non-ASCII characters via `ascii()` — Hindi/Devanagari or unicode text in resumes, bio data, ID cards, and PDF editor annotations is dropped. `editPdf` only modifies the first page. `compressPdf` rasterizes pages (loss of selectable text).
-5. `image.js` `removeBackground` is a brightness/chroma heuristic for white backgrounds, not AI segmentation; `convert(..., 'HEIC')` returns PNG because `sharp` cannot encode HEIC.
-6. `poster-editor`: the UI hints "Tap layer to select • Drag to position" but drag, layer editing, undo/redo, and "Add Photo" layer image data are not implemented (buttons only add fixed layers); backend `image.poster` ignores `image` layers without `data`.
-7. Several UI controls are collected but ignored by the backend processors: `ResumeScreen` photo, `BiodataScreen` `profilePhoto`/`fullPhoto`, `PassportScreen` `size` chip (always 413×531 2×4 sheet), `format` chip on `image-resizer`/`mb-to-kb` (always JPG), `pdf-editor` shapes/signatures (UI supports text annotations only).
-8. `config.js` parses `RATE_LIMIT_*` and `DEV_FALLBACK`, but no rate-limiting middleware exists and `DEV_FALLBACK` is never read. `store.js` local-JSON mode caps history at 2,000 records.
-9. No authentication/authorization anywhere; `/api/history` exposes all job metadata and output URLs are public. Add auth and/or signed/expiring URLs before public exposure.
-10. `docs/ui-e2e-all.js` hardcodes Chrome at `C:\Program Files\Google\Chrome\Application\chrome.exe`; adjust for another machine.
+3. `pdf.js` uses `pdf-lib` standard Helvetica fonts and strips all non-ASCII characters via `ascii()` — Hindi/Devanagari or unicode text in resumes, bio data, ID cards, and PDF editor annotations is dropped. `editPdf` only modifies the first page. `compressPdf` rasterizes pages (loss of selectable text).
+4. `image.js` `removeBackground` is a brightness/chroma heuristic for white backgrounds, not AI segmentation; `convert(..., 'HEIC')` returns PNG because `sharp` cannot encode HEIC.
+5. `poster-editor`: the UI hints "Tap layer to select • Drag to position" but drag, layer editing, undo/redo, and "Add Photo" layer image data are not implemented (buttons only add fixed layers); backend `image.poster` ignores `image` layers without `data`.
+6. Several UI controls are collected but ignored by the backend processors: `ResumeScreen` photo, `BiodataScreen` `profilePhoto`/`fullPhoto`, `PassportScreen` `size` chip (always 413×531 2×4 sheet), `format` chip on `image-resizer`/`mb-to-kb` (always JPG), `pdf-editor` shapes/signatures (UI supports text annotations only).
+7. `config.js` parses `RATE_LIMIT_*` and `DEV_FALLBACK`, but no rate-limiting middleware exists and `DEV_FALLBACK` is never read. `store.js` local-JSON mode caps history at 2,000 records.
+8. No authentication/authorization anywhere; `/api/history` exposes all job metadata and output URLs are public. Add auth and/or signed/expiring URLs before public exposure.
+9. Documentation prose in `README.md`, `DEPLOY.md`, and `docs/TEST_REPORT.md` still mentions the old `tool app` path (scripts have been fixed).
 
 ---
 
@@ -307,9 +311,13 @@ Generated test artifacts: 206 files in `backend/data/uploads/`, 249 job records 
 
 ## 13. Handover checklist for the next maintainer
 
-- [ ] Fix the `tool app` → `tool-app` path mismatch in `docs/serve.js`, `docs/ui-e2e-all.js`, and docs; re-run `npm run serve:web` + `npm run test:ui` to confirm 26/26 on this path.
+- [x] Connect MongoDB Atlas + Cloudinary and validate all 21 backend + 26 UI tests.
+- [x] Upload 27 canonical templates/brand assets to Cloudinary (`backend/scripts/upload-templates.js`).
+- [x] Fix hardcoded paths in `docs/serve.js` and `docs/ui-e2e-all.js`; initialise local git repo.
 - [ ] Fix `action.endpoint` in `backend/src/catalog.js` and regenerate `mobile/src/data/catalog.ts` (add a small script for this).
-- [ ] Decide on backend infra (Atlas M0 + Cloudinary + Vercel Pro vs. Hobby) and deploy following `DEPLOY.md`.
+- [ ] Push the local git repo to a remote (GitHub/GitLab) so Vercel/EAS can build from source.
+- [ ] Deploy `backend/` to Vercel with the env vars from `backend/.env` (use Vercel Pro if the app is commercial) and verify `/api/health`.
+- [ ] Set `EXPO_PUBLIC_API_BASE_URL=https://<your-vercel-domain>` in `mobile/.env`, run `npm run build:aab`, and upload the AAB to Google Play Console (requires $25 developer account + signing key).
 - [ ] Wire up rate limiting (env vars already exist) and protect `/api/history` + output URLs before going public.
 - [ ] Address non-ASCII PDF text if Hindi/regional-language documents are required.
 - [ ] Remove leftover `docs/fail-*.png`, `backend/data/uploads/`, and `backend/data/jobs.json` test artifacts from any source/archive handoff (they are gitignored).
