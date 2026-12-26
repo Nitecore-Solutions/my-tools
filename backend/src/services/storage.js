@@ -35,6 +35,8 @@ async function uploadBuffer(buffer, { ext = 'png', folder = 'outputs', name, bas
       `data:${mimeFor(cleanExt)};base64,${buffer.toString('base64')}`,
       {
         folder: `${config.cloudinary.folder}/${folder}`,
+        // Keep extension out of raw public_id: Cloudinary requires signed
+        // delivery for raw URLs ending in a file extension.
         public_id: `${base}-${crypto.randomUUID().slice(0, 8)}`,
         resource_type: cleanExt === 'pdf' ? 'raw' : 'image',
         overwrite: true,

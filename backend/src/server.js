@@ -13,7 +13,11 @@ function createApp() {
   app.use(cors({ origin: allow, methods: ['GET', 'POST', 'OPTIONS'], allowedHeaders: ['Content-Type'] }));
   app.use(express.json({ limit: '5mb' }));
   app.use(express.urlencoded({ extended: true, limit: '5mb' }));
-  app.use('/files', express.static(config.uploadDir, { fallthrough: true, maxAge: '1d' }));
+  app.use('/files', express.static(config.uploadDir, {
+    fallthrough: true,
+    maxAge: '1d',
+    setHeaders: (res, filePath) => res.setHeader('Content-Disposition', `attachment; filename="${path.basename(filePath)}"`),
+  }));
 
   app.ready = store.init().catch((err) => {
     console.error('[store] init failed:', err.message);

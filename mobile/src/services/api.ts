@@ -104,10 +104,19 @@ async function saveImageToGallery(uri: string): Promise<boolean> {
   return false;
 }
 
+/** Cloudinary serves every output with Content-Disposition: attachment when
+ *  the fl_attachment flag is present, so Android's default download handler
+ *  saves straight into the Downloads folder instead of opening a share sheet. */
+function attachmentUrl(output: Output): string {
+  if (output.url.includes('/image/upload/')) return output.url.replace('/image/upload/', '/image/upload/fl_attachment/');
+  if (output.url.includes('/raw/upload/')) return output.url.replace('/raw/upload/', '/raw/upload/fl_attachment/');
+  return output.url; // local /files/ URLs already send Content-Disposition: attachment
+}
+
 export async function downloadOutput(output: Output) {
   if (Platform.OS === 'web') {
     const a = document.createElement('a');
-    a.href = output.url;
+    a.href = attachmentUrl(output);
     a.download = output.name;
     a.target = '_blank';
     document.body.appendChild(a);
@@ -116,24 +125,39 @@ export async function downloadOutput(output: Output) {
     return;
   }
   try {
-    const FileSystem = await import('expo-file-system/legacy');
-    const Sharing = await import('expo-sharing');
     const safeName = (output.name || 'output').replace(/[^a-zA-Z0-9._-]/g, '_');
-    const dest = `${FileSystem.cacheDirectory}${Date.now()}-${safeName}`;
-    const downloaded = await FileSystem.downloadAsync(output.url, dest);
-    if (downloaded.status !== 200) throw new Error(`Could not download file (HTTP ${downloaded.status})`);
-
     const isImage = /^image\//.test(output.mime) || /\.(png|jpe?g|webp|gif|avif|bmp|ico|tiff?|heic|heif)$/i.test(safeName);
-    if (isImage && await saveImageToGallery(downloaded.uri)) {
-      Alert.alert('Saved', `${output.name} was saved to your gallery.`);
-      return;
+
+    // In an EAS build, save images straight to the Gallery (no browser / share sheet).
+    if (isImage) {
+      try {
+        const FileSystem = await import('expo-file-system/legacy');
+        const dest = `${FileSystem.cacheDirectory}${Date.now()}-${safeName}`;
+        const downloaded = await FileSystem.downloadAsync(output.url, dest);
+        if (downloaded.status === 200 && await saveImageToGallery(downloaded.uri)) {
+          Alert.alert('Saved', `${output.name} was saved to your gallery.`);
+          return;
+        }
+      } catch { /* fall through to direct browser download */ }
     }
 
-    if (await Sharing.isAvailableAsync()) {
-      await Sharing.shareAsync(downloaded.uri, { mimeType: output.mime, dialogTitle: `Save ${output.name}` });
+    // Direct download to Android Downloads via Content-Disposition: attachment.
+    const url = attachmentUrl(output);
+    try {
+      await Linking.openURL(url);
+      Alert.alert('Download started', `${output.name} is being saved to your Downloads folder.`);
       return;
+    } catch {
+      // Last resort only if no browser / download handler is available.
+      const FileSystem = await import('expo-file-system/legacy');
+      const Sharing = await import('expo-sharing');
+      const dest = `${FileSystem.cacheDirectory}${Date.now()}-${safeName}`;
+      const downloaded = await FileSystem.downloadAsync(url, dest);
+      if (downloaded.status !== 200) throw new Error(`Could not download file (HTTP ${downloaded.status})`);
+      if (await Sharing.isAvailableAsync()) {
+        await Sharing.shareAsync(downloaded.uri, { mimeType: output.mime, dialogTitle: output.name });
+      }
     }
-    await Linking.openURL(output.url);
   } catch (err: any) {
     Alert.alert('Download failed', err?.message || 'Could not save the file. Please try again.');
   }

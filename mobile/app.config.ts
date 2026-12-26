@@ -12,6 +12,7 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
   extra: {
     ...config.extra,
     apiBaseUrl: process.env.EXPO_PUBLIC_API_BASE_URL || 'http://localhost:4000',
+    eas: { projectId: '9621ec5d-5f0e-4908-a3be-2f80d2844ae5' },
   },
   plugins: [
     ['expo-splash-screen', { backgroundColor: '#4F46E5', image: './assets/tools/logo.png', imageWidth: 160 }],
