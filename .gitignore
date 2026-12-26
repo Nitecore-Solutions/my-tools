@@ -6,4 +6,5 @@ backend/data/jobs.json
 backend/.env
 mobile/.env
 *.log
+docs/fail-*.png
 .DS_Store
