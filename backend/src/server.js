@@ -29,7 +29,8 @@ function createApp() {
 
   app.use((req, res) => res.status(404).json({ error: 'Not found', path: req.path }));
   app.use((err, _req, res, _next) => {
-    const status = err.status || (err.name === 'MulterError' ? 400 : 500);
+    const isBadFile = /unsupported image format|Input buffer contains/i.test(err.message || '');
+    const status = err.status || (err.name === 'MulterError' || isBadFile ? 400 : 500);
     if (status >= 500) console.error('[error]', err);
     res.status(status).json({ error: err.message || 'Internal server error', ...(err.name === 'MulterError' ? { code: err.code } : {}) });
   });
