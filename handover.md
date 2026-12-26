@@ -3,7 +3,7 @@
 **Prepared:** 2026-12-23 (rebranded & updated 2026-12-26)  
 **Workspace:** `F:\Company-Nitecore\tool-app`  
 **Version:** 1.0.0 · **App name:** Nitecore Studio · **Package:** `com.nitecore.studio`  
-**Status:** Rebranded to Nitecore Studio (Nitecore Solutions); connected to live MongoDB Atlas (`cluster0.o8v0een`, DB `nitecore_studio`) and Cloudinary (`majztkd8`, folder `nitecore-studio`); 27 canonical templates/brand assets uploaded; Play Store icon + feature graphic generated in `play-store/`; all common image formats supported for input/output; Expo SDK 57 native upload fix applied. Pushed to `https://github.com/Nitecore-Solutions/my-tools.git` (`main`). Vercel deployment and `.aab` build handled by the owner.
+**Status (26 Dec 2026):** Live production backend on Vercel at **`https://my-tools-indol-delta.vercel.app`** connected to MongoDB Atlas (`cluster0.o8v0een`, DB `nitecore_studio`) and Cloudinary (`majztkd8`, folder `nitecore-studio`). Rebranded to **Nitecore Studio**; 27 canonical templates/brand assets in Cloudinary; Play Store icon + feature graphic in `play-store/`; all common image formats supported; native upload and direct-download fixes applied. Pushed to `https://github.com/Nitecore-Solutions/my-tools.git` (`main`, latest `eb6943a`). EAS project `@nitecore-solutions/nitecore-studio` linked; preview APK rebuilt with the live Vercel URL; signed `.aab` for Google Play pending.
 
 ---
 
@@ -28,11 +28,12 @@ tool-app/
 ├─ DEPLOY.md                     # Atlas / Cloudinary / Vercel / domain / Play Store steps
 ├─ handover.md                   # this document
 ├─ play-store/                   # App icon (512/1024), feature graphic (1024×500), STORE_LISTING.md
-├─ .gitignore                    # ignores node_modules, dist, .expo, data/uploads, jobs.json, .env, *.log
+├─ .gitignore                    # ignores node_modules, dist, .expo, .vercel, .env*, data/uploads, jobs.json, docs/fail-*.png, *.log
 │
 ├─ backend/
 │  ├─ package.json               # Express 4, Mongoose 8, Cloudinary 2, multer 2, sharp, pdf-lib, pdf-to-img
-│  ├─ .env.example               # all supported env vars
+│  ├─ .env / .env.example        # live Atlas + Cloudinary credentials (gitignored)
+│  ├─ .gitignore                 # ignores .vercel and .env*
 │  ├─ vercel.json                # all paths → api/index.js, 300 s timeout, 1024 MB
 │  ├─ api/index.js               # Vercel serverless entry (awaits app.ready)
 │  ├─ src/
@@ -47,20 +48,21 @@ tool-app/
 │  │     ├─ processors.js        # switch(id) dispatching all 26 tool implementations
 │  │     ├─ image.js             # sharp-based image pipeline (overlay, join, resize, compress, bg remove, poster, ID card)
 │  │     └─ pdf.js               # pdf-lib + pdf-to-img (merge, render, compress, edit, resume, biodata, ID card)
-│  ├─ tests/e2e.test.js          # 21 node:test cases covering all 26 tools
+│  ├─ tests/e2e.test.js          # 24 node:test cases covering all 26 tools + all image formats
 │  ├─ scripts/
 │  │  ├─ upload-templates.js     # uploads canonical templates/brand assets to Cloudinary
 │  │  ├─ sync-catalog.js         # regenerates mobile/src/data/catalog.ts offline fallback
-│  │  └─ generate-brand-assets.js# generates logo + Play Store icon/feature graphic
+│  │  ├─ generate-brand-assets.js# generates logo + Play Store icon/feature graphic
+│  │  └─ push-vercel-env.ps1     # copies backend/.env keys into Vercel (non-interactive)
 │  └─ data/
 │     ├─ jobs.json               # local job metadata store (249 records from test runs, gitignored)
 │     └─ uploads/                # 206 generated test output files (gitignored)
 │
 ├─ mobile/
-│  ├─ package.json               # Expo ~57.0.34, RN 0.86.3, React 19.2.3, React Navigation 7
-│  ├─ app.config.ts              # app identity, Android package, permissions, splash, EAS web config
+│  ├─ package.json               # Expo ~57.0.34, RN 0.86.3, React 19.2.3, React Navigation 7, expo-media-library
+│  ├─ app.config.ts              # app identity, Android package, permissions, splash, EAS projectId
 │  ├─ eas.json                   # development / preview (APK) / production (AAB) profiles
-│  ├─ .env / .env.example        # EXPO_PUBLIC_API_BASE_URL
+│  ├─ .env / .env.example        # EXPO_PUBLIC_API_BASE_URL = live Vercel URL
 │  ├─ App.tsx / index.js         # SafeAreaProvider + NavigationContainer root
 │  ├─ assets/tools/              # logo.png + 4 cropped card preview PNGs
 │  ├─ dist/                      # built web export (served by docs/serve.js)
@@ -68,7 +70,7 @@ tool-app/
 │     ├─ types.ts                # Field, Tool, Catalog, Extras, Output, RunResult, PickedFile
 │     ├─ constants/              # config.ts (API_BASE), theme.ts (design tokens)
 │     ├─ data/catalog.ts         # AUTO-GENERATED offline fallback snapshot of backend/src/catalog.js
-│     ├─ services/               # api.ts (fetch, fallback catalog, downloads), picker.ts (image/PDF pickers)
+│     ├─ services/               # api.ts (fetch, Expo57 upload fix, direct downloads), picker.ts (all image types)
 │     ├─ navigation/             # AppNavigator.tsx (9 stack screens), routes.ts (7 special routes)
 │     ├─ components/ui.tsx       # shared UI kit + ResultView + ToolCard
 │     └─ screens/                # HomeScreen, ToolScreen + 7 bespoke screens
@@ -115,7 +117,7 @@ Key design decisions:
 
 | Layer | Technologies |
 | --- | --- |
-| Mobile | Expo SDK 57 (~57.0.34), React Native 0.86.3, React 19.2.3, TypeScript 6.0 (strict), React Navigation 7 (native-stack), `lucide-react-native`, `expo-image-picker`, `expo-document-picker`, `expo-file-system/legacy`, `expo-sharing`, `react-native-web` |
+| Mobile | Expo SDK 57 (~57.0.34), React Native 0.86.3, React 19.2.3, TypeScript 6.0 (strict), React Navigation 7 (native-stack), `lucide-react-native`, `expo-image-picker`, `expo-document-picker`, `expo-file-system/legacy`, `expo-sharing`, `expo-media-library`, `react-native-web` |
 | Backend | Node >= 20 (tested on Node 24.13.0 / npm 11.6.2), Express 4.21, Multer 2, CORS, dotenv, Mongoose 8.10 (MongoDB Atlas), Cloudinary 2.5, sharp 0.34, pdf-lib 1.17, pdf-to-img 4.5 |
 | Testing / deployment | `node:test` (backend), Playwright 1.66 + local Chrome (UI E2E), Vercel (`vercel.json`), EAS CLI (`eas.json`) |
 
@@ -134,9 +136,11 @@ Root `package.json` scripts:
 | `npm run web` / `android` | Expo web / Android | Press `w` / `a` in Expo CLI |
 | `npm run typecheck` | `tsc --noEmit` in `mobile/` | TypeScript strict mode |
 | `npm run export:web` | `expo export --platform web` | Outputs to `mobile/dist` |
-| `npm run test:backend` | `node --test tests/*.test.js` | 21 tests, all 26 tools |
-| `npm run serve:web` | `node docs/serve.js` | Serves `mobile/dist` on `:8081` (portable `__dirname`-based root) |
-| `npm run test:ui` | `node docs/ui-e2e-all.js` | 26 headless Chrome cases; auto-detects system Chrome or `CHROME_PATH` |
+| `npm run test:backend` | `node --test tests/*.test.js` | 24 tests, all 26 tools + all image formats |
+| `npm run serve:web` | `node docs/serve.js` | Serves `mobile/dist` on `PORT` (default 8081; `__dirname`-based root) |
+| `npm run test:ui` | `node docs/ui-e2e-all.js` | 26 headless Chrome cases; `UI_BASE_URL`, system Chrome or `CHROME_PATH` |
+| `npm run sync:catalog` | `npm --prefix backend run sync:catalog` | Regenerates `mobile/src/data/catalog.ts` from backend catalog |
+| `npm run upload:templates` | `npm --prefix backend run upload:templates` | Uploads canonical templates/brand assets to Cloudinary |
 
 Typical local workflow:
 ```powershell
@@ -150,7 +154,7 @@ cd F:\Company-Nitecore\tool-app\mobile
 npm install
 npx expo start -c
 ```
-For a physical device on the LAN, set `EXPO_PUBLIC_API_BASE_URL=http://<PC-LAN-IP>:4000` in `mobile/.env` and restart Expo with `-c`. `mobile/.env` currently points to `http://localhost:4000`.
+`mobile/.env` currently points to the live Vercel backend `https://my-tools-indol-delta.vercel.app`. For local development use `http://localhost:4000` (emulator/web) or `http://<PC-LAN-IP>:4000` (physical device on the same Wi-Fi) and restart Expo with `-c` — `EXPO_PUBLIC_API_BASE_URL` is baked into the bundle at build time.
 
 > Note: Expo 57 does **not** support `--non-interactive`; use `CI=1` instead.
 
@@ -180,7 +184,9 @@ For a physical device on the LAN, set `EXPO_PUBLIC_API_BASE_URL=http://<PC-LAN-I
 
 | Variable | Default | Purpose |
 | --- | --- | --- |
-| `EXPO_PUBLIC_API_BASE_URL` | `http://localhost:4000` | API base URL baked into the bundle by Expo; also mirrored in `app.config.ts` `extra.apiBaseUrl` |
+| `EXPO_PUBLIC_API_BASE_URL` | `https://my-tools-indol-delta.vercel.app` | API base URL baked into the bundle by Expo; also mirrored in `app.config.ts` `extra.apiBaseUrl` |
+
+**Vercel / EAS authentication in this workspace:** Vercel CLI is authenticated as `nitecoresolutions-4406` and linked to `nitecore-solutions/my-tools` with **Root Directory `backend`** (deploy with `npx vercel --prod` from the repo root). EAS CLI is authenticated as `nitecore-solutions` with project `@nitecore-solutions/nitecore-studio` (ID `9621ec5d-5f0e-4908-a3be-2f80d2844ae5`, stored in `mobile/app.config.ts` `extra.eas.projectId`). Git pushes use the Windows `credential.helper=store` credential for `github.com`; `gh` CLI is not logged in.
 
 ---
 
@@ -218,12 +224,12 @@ Categories: `all`, `image`, `pdf`, `govt`, `utility`. Quick filters: `Photo & Si
 | 4 | `age-calculator` | Age Calculator | utility | Tool | `dob`, `reference` → JSON: years, months, days, totalDays, weeks, hours, nextBirthday, daysUntilBirthday |
 | 5 | `pdf-editor` | PDF Editor | pdf | PdfEditor | `pdf` + `edits` JSON (`texts`, `shapes`, `signatures`) → first-page edits (PDF) |
 | 6 | `passport-size-photo` | Passport Size Photo | image | Passport | `image` → 413×531 crop tiled into 2×4 sheet (PNG) |
-| 7 | `image-to-20kb` | Image to 20KB | image | Tool | `image`, `targetKb` → iterative quality/scale compression (JPG) |
-| 8 | `pdf-to-jpg` | PDF to JPG | pdf | Tool | `pdf`, `format` (PNG/JPG/WEBP/GIF) → one output per page (`page-N.ext`) |
+| 7 | `image-to-20kb` | Image to 20KB | image | Tool | `image`, `format` (9 formats), `targetKb` → iterative quality/scale compression in chosen format |
+| 8 | `pdf-to-jpg` | PDF to JPG | pdf | Tool | `pdf`, `format` (9 formats) → one output per page (`page-N.ext`) |
 | 9 | `compress-pdf` | Compress PDF Size | pdf | Tool | `pdf`, `targetKb` (100–500) → rasterize pages, compress to per-page budget, rebuild A4 PDF |
-| 10 | `image-resizer` | Image Resizer | image | Tool | `image`, `width`, `height`, `unit` (Pixels/Inches/Cm/Mm), `dpi`, `targetKb` → JPG |
-| 11 | `change-image-format` | Change Image Format | image | Tool | `image`, `format` (PNG/JPG/GIF/WEBP/HEIC) → converted buffer |
-| 12 | `signature-resizer` | Signature Resizer | image | Tool | `image`, `width`=140, `height`=60, `dpi`=200, `targetKb`=15, `filename` → JPG |
+| 10 | `image-resizer` | Image Resizer | image | Tool | `image`, `width`, `height`, `unit` (Pixels/Inches/Cm/Mm), `dpi`, `targetKb`, `format` (9 formats) |
+| 11 | `change-image-format` | Change Image Format | image | Tool | `image`, `format` (JPG/PNG/WEBP/GIF/AVIF/TIFF/BMP/ICO/HEIC) → converted buffer |
+| 12 | `signature-resizer` | Signature Resizer | image | Tool | `image`, `width`=140, `height`=60, `dpi`=200, `targetKb`=15, `format`, `filename` |
 | 13 | `remove-background` | Remove Background | image | Tool | `image` → white/light-background chroma-key alpha removal (PNG) |
 | 14 | `mb-to-kb` | MB to KB | image | Tool | Same processor as `image-resizer`; different UI units |
 | 15 | `jpg-converter` | JPG Converter | image | Tool | `image`, `fixedFormat: 'JPG'` → flattened JPEG |
@@ -241,6 +247,8 @@ Categories: `all`, `image`, `pdf`, `govt`, `utility`. Quick filters: `Photo & Si
 
 Preset govt tools all route through the same `case` group in `processors.js` using `tool.preset` from the catalog (overridable by posted body fields).
 
+**Image format support (all 26 tools):** `decodeAny()` in `backend/src/services/image.js` accepts JPG, PNG, WebP, GIF, AVIF, HEIC/HEIF, TIFF, BMP, ICO and SVG (pure-JS BMP/ICO codecs included). `canonicalExt()`/`encodeFormat()` produce JPG, PNG, WebP, GIF, AVIF, TIFF, BMP, ICO (HEIC output yields AVIF). `mobile/src/services/picker.ts` `pickAnyImage()` falls back to `DocumentPicker` for gallery-hidden formats.
+
 **Catalog extras:**
 - 15 typing lessons (Easy/Medium/Hard) in `catalog.js` `typingLessons`.
 - 5 ID card themes (`College`, `Sch Blue`, `Sch Green`, `Inter Blue`, `Press ID`).
@@ -249,40 +257,48 @@ Preset govt tools all route through the same `case` group in `processors.js` usi
 
 ---
 
-## 9. Deployment
+## 9. Deployment (live)
 
-See `DEPLOY.md` for the full click-by-click guide. Summary:
+See `DEPLOY.md` for the full click-by-click guide.
 
-1. **MongoDB Atlas M0 (free, 512 MB):** create cluster + DB user + `0.0.0.0/0` network access; copy `mongodb+srv://` URI. Used only for job metadata; auto-pauses after 30 days of no connections.
-2. **Cloudinary (free, 25 monthly credits):** copy cloud name, API key, API secret. Backend signs uploads server-side; PDFs use `resource_type: raw` (count against storage).
-3. **Vercel backend:** from `backend/`, `npx vercel` then `npx vercel --prod` with env vars (`NODE_ENV=production`, `PUBLIC_BASE_URL`, `CORS_ORIGINS`, `MONGODB_URI`, `MONGODB_DB`, `CLOUDINARY_*`, `MAX_UPLOAD_MB=10`). `vercel.json` rewrites all paths to `api/index.js` (300 s, 1024 MB). Verify `/api/health` reports `storage: cloudinary`, `database: mongodb`, `tools: 26`.
-4. **Custom domain:** Vercel Project → Settings → Domains → add `api.yourdomain.com`, set DNS, auto TLS. Then set `EXPO_PUBLIC_API_BASE_URL=https://api.yourdomain.com` in `mobile/.env`, rebuild/redeploy.
-5. **Mobile builds:** `npm i -g eas-cli && eas login`; internal APK via `eas build --platform android --profile preview` (`npm run build:apk`); signed AAB via `npm run build:aab` (`production` profile). Play Store upload requires a $25 developer account and `eas credentials` upload key.
-6. **Cost/compliance caveats:** Vercel Hobby is **non-commercial** — use Pro ($20/mo) if monetising or running ads. `/api/history` is unauthenticated and generated file URLs are public (add auth / signed URLs before public scale).
+1. **MongoDB Atlas M0 (free, 512 MB):** `cluster0.o8v0een`, DB `nitecore_studio`, `Network Access = 0.0.0.0/0` (required for Vercel serverless). Password must be URL-encoded in `MONGODB_URI`. Auto-pauses after 30 days of no connections.
+2. **Cloudinary (free, 25 monthly credits):** cloud `majztkd8`, folder `nitecore-studio`; backend signs uploads server-side; PDFs use `resource_type: raw` (with no extension in `public_id` so public delivery works).
+3. **Vercel backend — LIVE:** `https://my-tools-indol-delta.vercel.app` (project `nitecore-solutions/my-tools`, **Root Directory `backend`**, Node 26.x, `vercel.json` routes all paths to `api/index.js`, 300 s / 1024 MB). Deploy from the **repo root** with `npx vercel --prod --yes`; env vars are set in Vercel Project Settings (`NODE_ENV=production`, `PUBLIC_BASE_URL`, `CORS_ORIGINS`, `MONGODB_URI`, `MONGODB_DB`, `CLOUDINARY_*`, `MAX_UPLOAD_MB=10`). `backend/scripts/push-vercel-env.ps1` can sync all keys from `backend/.env`. `/api/health` returns `ok: true`, `storage: cloudinary`, `database: mongodb`, `tools: 26`.
+   - **Important serverless fix:** `storage.js`/`store.js` must never call `fs.mkdirSync()` on `/var/task` (read-only → EROFS 500); both now catch and fall back to `/tmp`, and all outputs go to Cloudinary.
+4. **Custom domain (optional):** Vercel Project → Settings → Domains → add `api.yourdomain.com`, set DNS, auto TLS; then update `EXPO_PUBLIC_API_BASE_URL` in `mobile/.env` and rebuild the app.
+5. **EAS / Android builds:** EAS project `@nitecore-solutions/nitecore-studio` (ID `9621ec5d-5f0e-4908-a3be-2f80d2844ae5`), remote keystore managed by EAS.
+   - Preview APKs built with `npx eas-cli build --platform android --profile preview --non-interactive` from `mobile/`:
+     - `30ab8843-...` — LAN IP `http://10.177.197.251:4000` build (for local testing)
+     - `f6f906a5-6f48-44be-853b-3fc16f304a56` — **current build, baked with live Vercel URL** (`eb6943a`): https://expo.dev/artifacts/eas/Fszctx8bvdZipRCASpWPl5siqJs5v434Sp5x8q76J3Y.apk
+   - Signed AAB for Google Play: `npm run build:aab` (`production` profile). Play Store upload requires a $25 developer account; listing assets + copy are ready in `play-store/`.
+6. **Cost/compliance caveats:** Vercel Hobby is **non-commercial** (60 s function cap); use Pro ($20/mo) for commercial use/ads and the full 300 s `maxDuration`. `/api/history` is unauthenticated and generated file URLs are public (add auth / signed URLs before public scale).
 
 ---
 
-## 10. Verification status (live Atlas + Cloudinary, 23 Dec 2026)
+## 10. Verification status (live Vercel + Atlas + Cloudinary, 26 Dec 2026)
 
 | Check | Command | Result |
 | --- | --- | --- |
-| Connectivity | `GET /api/health` | `storage: cloudinary`, `database: mongodb`, `tools: 26` |
-| Backend E2E | `npm run test:backend` | **24/24 passed** (~90 s with live providers); validates all 26 tools, all 10 input formats (JPG/PNG/WebP/GIF/AVIF/HEIC/TIFF/BMP/ICO/SVG), all 9 output formats, format-aware resizer/PDF-to-image, Cloudinary URLs, `%PDF` magic bytes, MongoDB job lookup/history, 400/404 |
+| Live Vercel health | `GET https://my-tools-indol-delta.vercel.app/api/health` | `ok: true`, `service: nitecore-studio-api`, `storage: cloudinary`, `database: mongodb`, `tools: 26` |
+| Live Vercel tool runs | `POST /api/tools/add-name-date`, `POST /api/tools/image-to-pdf` | 200; outputs uploaded to Cloudinary and fetchable; MongoDB jobs created; malformed uploads return 400 |
+| Backend E2E | `npm run test:backend` | **24/24 passed** (~90 s); all 26 tools, 10 input formats, 9 output formats, format-aware resizer/PDF-to-image, Cloudinary URLs, `%PDF` magic bytes, MongoDB job lookup/history, 400/404 |
 | Mobile typecheck | `npm run typecheck` | **PASS** (strict TypeScript) |
-| Mobile web export | `npm run export:web` | **PASS** (3 bundles, 16 assets in `mobile/dist`) |
-| Browser UI E2E | `npm run test:ui` | **26/26 passed, 0 page/console errors** (requires `serve:web` + `backend` running first; verified 26 Dec 2026 with Atlas + Cloudinary live) |
-| Cloudinary templates | `npm run upload:templates` (in `backend/`) | **27 canonical templates/brand assets** uploaded under `nitecore-studio/templates/` and `nitecore-studio/brand/`; inventory in `backend/data/cloudinary-templates.json`. Old-brand Cloudinary prefix (65 assets) deleted. |
+| Mobile web export | `npm run export:web` | **PASS** |
+| Browser UI E2E | `npm run test:ui` | **26/26 passed, 0 page/console errors** (requires `serve:web` + `backend` running; set `UI_BASE_URL` if port 8081 is occupied) |
+| Cloudinary templates | `npm run upload:templates` | **27 canonical templates/brand assets** under `nitecore-studio/templates/` and `nitecore-studio/brand/`; inventory `backend/data/cloudinary-templates.json`; old-brand prefix (65 assets) deleted |
+| EAS preview APK | `npx eas-cli build --platform android --profile preview --non-interactive` | **FINISHED** (`f6f906a5-...`, commit `eb6943a`, baked with live Vercel URL) |
 
-Fixes made to support live providers:
-- `backend/src/store.js`: `toPlain()` uses `doc.toObject()` for Mongoose documents; `connectMongo()` retries Atlas with public DNS when a Windows loopback resolver refuses SRV queries (`querySrv ECONNREFUSED`).
-- `mobile/src/services/api.ts`: Expo SDK 57's `expo/fetch` rejects RN `{ uri, name, type }` FormData parts (`Unsupported FormDataPart implementation`). Native uploads now copy the picked file into cache and append `expo-file-system`'s `File` (implements `Blob`) with the original filename; temp files are cleaned up afterwards.
-- `backend/src/services/image.js`: added BMP/ICO pure-JS codecs, unified `convert`/`encodeFormat`/`canonicalExt`, format-aware resizing & KB compression, and `decodeAny` for all formats across every tool.
-- `backend/tests/e2e.test.js` `test.after()` calls `store.close()` so `node --test` exits cleanly with an open MongoDB connection.
-- `docs/serve.js` and `docs/ui-e2e-all.js` now derive paths from `__dirname` and auto-detect system Chrome.
+Key fixes made during this phase:
+- `backend/src/store.js`: `toPlain()` uses `doc.toObject()`; `connectMongo()` retries Atlas with public DNS on Windows loopback `querySrv ECONNREFUSED`; local `writeFile` falls back to `/tmp` on read-only FS.
+- `backend/src/services/storage.js`: guarded `mkdirSync` for read-only Vercel `/var/task` (fixes `EROFS` 500); local write falls back to `/tmp`; MIME map covers all image formats.
+- `backend/src/server.js`: `/files` sends `Content-Disposition: attachment`; malformed image uploads return 400 instead of 500.
+- `backend/src/services/image.js`: BMP/ICO pure-JS codecs, unified `convert`/`encodeFormat`/`canonicalExt`/`decodeAny`, format-aware resizing & KB compression across all tools.
+- `mobile/src/services/api.ts`: Expo SDK 57 `expo/fetch` rejects RN `{ uri, name, type }` FormData parts (`Unsupported FormDataPart implementation`) — native uploads now copy to cache and append `expo-file-system`'s `File` (`Blob`); downloads use Cloudinary `/fl_attachment/` (`Content-Disposition: attachment`) for direct Android Downloads, optional `expo-media-library` for Gallery saves, error alerts, and `Saving…` state; never shows a share sheet unless no download handler exists.
+- `mobile/src/services/picker.ts` + screens: `pickAnyImage()` adds `DocumentPicker` fallback for all image types; `ToolScreen` shows live `Selected Images (n)` count.
+- `mobile/.env` points to `https://my-tools-indol-delta.vercel.app`; LAN IP `10.177.197.251:4000` used for local device testing; Windows Firewall rule "Nitecore Studio API (TCP 4000)" added.
+- `docs/serve.js` (`PORT` env) and `docs/ui-e2e-all.js` (`UI_BASE_URL`, Chrome auto-detect) are portable; `docs/fail-*.png` gitignored.
 
-Generated test artifacts: 206 legacy local files in `backend/data/uploads/`, 249 legacy job records in `backend/data/jobs.json` (both gitignored), 86 live job documents in MongoDB, and `docs/fail-*.png` screenshots from earlier failed UI runs.
-
-**Git state:** branch `main` tracked to `https://github.com/Nitecore-Solutions/my-tools.git` (pushed). `.env` files and generated data are ignored.
+**Git state:** branch `main` tracked to `https://github.com/Nitecore-Solutions/my-tools.git` (pushed, clean working tree). Git push auth uses Windows `credential.helper=store`; `gh` CLI is not logged in. `.env` files, `.vercel`, OIDC `.env.local`, and generated data are ignored.
 
 ---
 
@@ -299,10 +315,12 @@ Generated test artifacts: 206 legacy local files in `backend/data/uploads/`, 249
 3. `pdf.js` uses `pdf-lib` standard Helvetica fonts and strips all non-ASCII characters via `ascii()` — Hindi/Devanagari or unicode text in resumes, bio data, ID cards, and PDF editor annotations is dropped. `editPdf` only modifies the first page. `compressPdf` rasterizes pages (loss of selectable text).
 4. `image.js` `removeBackground` is a brightness/chroma heuristic for white backgrounds, not AI segmentation. HEIC/HEIF **input** is fully supported; requesting HEIC **output** produces AVIF (`.avif`) because this libheif build has no HEVC encoder. Animated GIF/AVIF inputs use the first frame.
 5. `poster-editor`: the UI hints "Tap layer to select • Drag to position" but drag, layer editing, undo/redo, and "Add Photo" layer image data are not implemented (buttons only add fixed layers); backend `image.poster` ignores `image` layers without `data`.
-6. Several UI controls are collected but ignored by the backend processors: `ResumeScreen` photo, `BiodataScreen` `profilePhoto`/`fullPhoto`, `PassportScreen` `size` chip (always 413×531 2×4 sheet), `format` chip on `image-resizer`/`mb-to-kb` (always JPG), `pdf-editor` shapes/signatures (UI supports text annotations only).
+6. Several UI controls are still collected but ignored by backend processors: `ResumeScreen` photo, `BiodataScreen` `profilePhoto`/`fullPhoto`, `PassportScreen` `size` chip (always 413×531 2×4 sheet), `pdf-editor` shapes/signatures (UI supports text annotations only). Format chips on resizers/20KB/PDF-to-image are now honored.
 7. `config.js` parses `RATE_LIMIT_*` and `DEV_FALLBACK`, but no rate-limiting middleware exists and `DEV_FALLBACK` is never read. `store.js` local-JSON mode caps history at 2,000 records.
 8. No authentication/authorization anywhere; `/api/history` exposes all job metadata and output URLs are public. Add auth and/or signed/expiring URLs before public exposure.
 9. `docs/TEST_REPORT.md` is a historical report (12 Dec 2026) and still uses the old app name and `tool app` path; it is kept as a record of the original verification.
+10. **Cloudinary raw PDF filenames omit `.pdf`** (e.g. `converted-db631914`): Cloudinary requires signed delivery for raw assets with file extensions in `public_id`, so public delivery uses extensionless IDs. The downloaded file is a valid PDF, but Android's file manager may show it without a `.pdf` extension.
+11. **Expo Go cannot compile native modules**: `expo-media-library` works only in EAS builds (APK/AAB); in Expo Go the app falls back to direct `Content-Disposition: attachment` browser downloads. Also Vercel project `my-tools` currently has `vercel_authentication` deployment protection enabled; public API access uses the production domain normally once configured.
 
 ---
 
@@ -318,16 +336,20 @@ Generated test artifacts: 206 legacy local files in `backend/data/uploads/`, 249
 
 ## 13. Handover checklist for the next maintainer
 
-- [x] Connect MongoDB Atlas + Cloudinary and validate all 21 backend + 26 UI tests.
+- [x] Connect MongoDB Atlas (`0.0.0.0/0`) + Cloudinary and validate 24 backend + 26 UI tests.
 - [x] Upload 27 canonical templates/brand assets to Cloudinary (`backend/scripts/upload-templates.js`).
 - [x] Fix hardcoded paths in `docs/serve.js` and `docs/ui-e2e-all.js`; initialise local git repo and push to `Nitecore-Solutions/my-tools.git`.
 - [x] Add `npm run sync:catalog` and regenerate `mobile/src/data/catalog.ts`.
 - [x] Rebrand to **Nitecore Studio** (package `com.nitecore.studio`), generate vector logo + Play Store icon/feature graphic, re-upload templates to Cloudinary `nitecore-studio/`, delete old brand assets.
 - [x] Fix Atlas SRV `ECONNREFUSED` on Windows loopback DNS (`store.js` retries with public DNS); add Atlas IP allowlist note to `DEPLOY.md`.
+- [x] Add `0.0.0.0/0` to MongoDB Atlas **Network Access**; live Atlas connections verified.
+- [x] Support all common image formats for input/output; fix Expo SDK 57 `Unsupported FormDataPart implementation`.
+- [x] Fix physical-device LAN IP (`10.177.197.251:4000`) + firewall, and dynamic `Selected Images (n)` label.
+- [x] Fix mobile downloads (native Media Library Gallery save in EAS builds + Cloudinary `fl_attachment` direct Downloads; no share sheet).
+- [x] Fix Vercel `EROFS` serverless crash, link `nitecore-solutions/my-tools` (Root Directory `backend`), deploy live backend `https://my-tools-indol-delta.vercel.app`, verify health/tool POSTs.
+- [x] Create EAS project `@nitecore-solutions/nitecore-studio`; build & verify preview APK `f6f906a5-...` baked with the live Vercel URL.
+- [ ] Run `npm run build:aab` (production profile, EAS authenticated) and upload the signed AAB to Google Play Console with `play-store/` assets + your own screenshots and privacy policy.
 - [ ] Fix stale `action.endpoint` values in `backend/src/catalog.js` (21 of 26 tools; mobile ignores them).
-- [x] Add `0.0.0.0/0` to MongoDB Atlas **Network Access**; live Atlas connections verified (`database: mongodb`, 194 jobs).
-- [ ] Log in to Vercel CLI (`npx vercel login`), deploy `backend/` with the env vars from `backend/.env`, and verify `/api/health`.
-- [ ] Set `EXPO_PUBLIC_API_BASE_URL=https://<your-vercel-domain>` in `mobile/.env`, run `npm run build:aab` (EAS already authenticated), and upload the AAB to Google Play Console with `play-store/` assets.
-- [ ] Wire up rate limiting (env vars already exist) and protect `/api/history` + output URLs before going public.
+- [ ] Wire up rate limiting (env vars already exist) and protect `/api/history` + output URLs before scaling publicly.
 - [ ] Address non-ASCII PDF text if Hindi/regional-language documents are required.
-- [ ] Remove leftover `docs/fail-*.png`, `backend/data/uploads/`, and `backend/data/jobs.json` test artifacts from any source/archive handoff (they are gitignored).
+- [ ] Remove leftover local test artifacts (`backend/data/uploads/`, `backend/data/jobs.json`, `docs/fail-*.png`) from any source/archive handoff (they are gitignored).
