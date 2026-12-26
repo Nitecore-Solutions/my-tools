@@ -14,22 +14,22 @@ export default function HomeScreen() {
   const [catalog, setCatalog] = useState<Catalog | null>(null);
   const [query, setQuery] = useState('');
   const [category, setCategory] = useState('all');
-  const [hindi, setHindi] = useState<string | null>(null);
+  const [quick, setQuick] = useState<string | null>(null);
 
   useEffect(() => { getCatalog().then(setCatalog); }, []);
 
   const filtered = useMemo(() => {
     let list = catalog?.tools || [];
     if (category !== 'all') list = list.filter((t) => t.category === category);
-    if (hindi === 'सरकारी रिजल्ट') list = list.filter((t) => t.tags.includes('hindi'));
-    if (hindi === 'सरकारी काम') list = list.filter((t) => t.tags.includes('form'));
-    if (hindi === 'सरकारी योजना') list = list.filter((t) => t.category === 'govt');
+    if (quick === 'Photo & Sign') list = list.filter((t) => t.tags.includes('photo') || t.tags.includes('signature'));
+    if (quick === 'PDF & Docs') list = list.filter((t) => t.category === 'pdf' || t.tags.includes('form'));
+    if (quick === 'Resize & Compress') list = list.filter((t) => t.tags.includes('resize') || t.tags.includes('compression'));
     if (query.trim()) {
       const q = query.toLowerCase();
       list = list.filter((t) => `${t.title} ${t.screenTitle} ${t.description || ''} ${t.tags.join(' ')}`.toLowerCase().includes(q));
     }
     return list;
-  }, [catalog, category, hindi, query]);
+  }, [catalog, category, quick, query]);
 
   const general = filtered.filter((t) => t.category !== 'govt');
   const govt = filtered.filter((t) => t.category === 'govt');
@@ -72,8 +72,8 @@ export default function HomeScreen() {
         </ScrollView>
 
         <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.hindiRow}>
-          {(catalog?.hindiChips || []).map((h) => (
-            <HindiChip key={h.id} label={h.label} selected={hindi === h.id} onPress={() => setHindi(hindi === h.id ? null : h.id)} />
+          {(catalog?.quickFilters || []).map((h) => (
+            <HindiChip key={h.id} label={h.label} selected={quick === h.id} onPress={() => setQuick(quick === h.id ? null : h.id)} />
           ))}
         </ScrollView>
 
@@ -89,7 +89,7 @@ export default function HomeScreen() {
 
         {govt.length ? (
           <>
-            <SectionDivider label="FORM TOOL" />
+            <SectionDivider label="DOCUMENT & FORM TOOLS" />
             <View style={styles.grid}>
               {govt.map((t) => <ToolCard key={t.id} tool={t} onPress={() => open(t)} />)}
             </View>
@@ -100,7 +100,7 @@ export default function HomeScreen() {
           <Text style={styles.empty}>No tools match your search.</Text>
         ) : null}
 
-        <View style={styles.footer}><Sparkles size={14} color="#94A3B8" /><Text style={styles.footerText}>BHARATJOBRESULT.COM</Text></View>
+        <View style={styles.footer}><Sparkles size={14} color="#94A3B8" /><Text style={styles.footerText}>NITECORE SOLUTIONS</Text></View>
       </ScrollView>
     </View>
   );

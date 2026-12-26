@@ -1,4 +1,4 @@
-// Auto-generated from backend/src/catalog.js — bundled offline fallback.
+// Auto-generated from backend/src/catalog.js by npm run sync-catalog — do not edit by hand.
 export const FALLBACK_CATALOG = {
   "tools": [
     {
@@ -42,7 +42,7 @@ export const FALLBACK_CATALOG = {
       },
       "info": {
         "title": "ADD NAME & DATE TO PHOTOS ONLINE",
-        "footer": "BHARATJOBRESULT.COM"
+        "footer": "NITECORE SOLUTIONS"
       }
     },
     {
@@ -996,18 +996,18 @@ export const FALLBACK_CATALOG = {
       "icon": "settings"
     }
   ],
-  "hindiChips": [
+  "quickFilters": [
     {
-      "id": "सरकारी रिजल्ट",
-      "label": "सरकारी रिजल्ट"
+      "id": "Photo & Sign",
+      "label": "Photo & Sign"
     },
     {
-      "id": "सरकारी काम",
-      "label": "सरकारी काम"
+      "id": "PDF & Docs",
+      "label": "PDF & Docs"
     },
     {
-      "id": "सरकारी योजना",
-      "label": "सरकारी योजना"
+      "id": "Resize & Compress",
+      "label": "Resize & Compress"
     }
   ],
   "typingLessons": [

@@ -206,7 +206,7 @@ async function idCardPng(data = {}, template = 'College', photoBuffer = null) {
     <text x="380" y="944" font-family="Arial" font-size="26" text-anchor="middle" fill="${t.text}">ID NO.: ${esc(data.idNumber || '')}</text>
     <text x="380" y="982" font-family="Arial" font-size="24" text-anchor="middle" fill="${t.text}">SESSION ${esc(data.session || '')}</text>
     <text x="380" y="1100" font-family="Arial" font-size="30" font-weight="bold" text-anchor="middle" fill="${t.header}">ID CARD</text>
-    <text x="380" y="1140" font-family="Arial" font-size="20" text-anchor="middle" fill="${t.text}">${esc(data.validUntil ? `VALID: ${data.validUntil}` : 'BHARATJOBRESULT.COM')}</text>
+    <text x="380" y="1140" font-family="Arial" font-size="20" text-anchor="middle" fill="${t.text}">${esc(data.validUntil ? `VALID: ${data.validUntil}` : 'NITECORE STUDIO')}</text>
   </svg>`;
   return sharp(Buffer.from(svg), { density: 150 }).png().toBuffer();
 }

@@ -25,7 +25,7 @@ cloudinary.config({
   secure: true,
 });
 
-const ROOT = config.cloudinary.folder || 'bharat-job-tool';
+const ROOT = config.cloudinary.folder || 'nitecore-studio';
 const uploaded = [];
 
 async function put(buffer, ext, folder, name) {
@@ -120,7 +120,7 @@ async function main() {
   await put(
     await image.poster(
       [
-        { type: 'text', text: 'BHARAT JOB RESULT', x: 40, y: 80, fontSize: 54, bold: true, color: '#FFFFFF' },
+        { type: 'text', text: 'NITECORE STUDIO', x: 40, y: 80, fontSize: 54, bold: true, color: '#FFFFFF' },
         { type: 'rectangle', x: 40, y: 180, w: 720, h: 8, color: '#FACC15' },
         { type: 'text', text: 'PHOTO · SIGNATURE · DOCUMENT TOOLS', x: 40, y: 240, fontSize: 28, color: '#E5E7EB' },
       ],

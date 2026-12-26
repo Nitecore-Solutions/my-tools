@@ -22,7 +22,7 @@ router.get('/tools', (req, res) => {
   res.json({
     tools: catalog.list({ category, q, tag }),
     categories: catalog.categories,
-    hindiChips: catalog.hindiChips,
+    quickFilters: catalog.quickFilters,
     meta: catalog.typingLessons.length ? { typingLessons: catalog.typingLessons.length } : {},
   });
 });
@@ -93,7 +93,7 @@ router.get('/history', asyncRoute(async (req, res) => {
 router.get('/health', asyncRoute(async (_req, res) => {
   res.json({
     ok: true,
-    service: 'bharat-job-tool-api',
+    service: 'nitecore-studio-api',
     storage: storage.provider,
     database: store.mode(),
     tools: catalog.tools.length,

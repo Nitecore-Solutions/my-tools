@@ -1,8 +1,8 @@
 {
-  "name": "bharat-job-tool",
+  "name": "nitecore-studio",
   "version": "1.0.0",
   "private": true,
-  "description": "Bharat Job Result Tool — Expo mobile client + Express/Vercel backend",
+  "description": "Nitecore Studio — Photo, Signature & Document Tools (Expo mobile client + Express/Vercel backend)",
   "scripts": {
     "start": "npm --prefix mobile start",
     "web": "npm --prefix mobile run web",
@@ -12,7 +12,9 @@
     "backend": "npm --prefix backend start",
     "test:backend": "npm --prefix backend test",
     "serve:web": "node docs/serve.js",
-    "test:ui": "node docs/ui-e2e-all.js"
+    "test:ui": "node docs/ui-e2e-all.js",
+    "sync:catalog": "npm --prefix backend run sync:catalog",
+    "upload:templates": "npm --prefix backend run upload:templates"
   },
   "devDependencies": {
     "playwright": "^1.66.0"

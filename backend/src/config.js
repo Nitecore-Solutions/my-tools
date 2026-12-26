@@ -26,14 +26,14 @@ module.exports = {
   corsOrigins: (env.CORS_ORIGINS || '*').split(',').map((s) => s.trim()).filter(Boolean),
   mongo: {
     uri: mongoUri,
-    dbName: env.MONGODB_DB || 'bharat_job_tool',
+    dbName: env.MONGODB_DB || 'nitecore_studio',
     enabled: Boolean(mongoUri),
   },
   cloudinary: {
     cloudName,
     apiKey,
     apiSecret,
-    folder: env.CLOUDINARY_FOLDER || 'bharat-job-tool',
+    folder: env.CLOUDINARY_FOLDER || 'nitecore-studio',
     enabled: Boolean(cloudName && apiKey && apiSecret),
   },
   rateLimit: {

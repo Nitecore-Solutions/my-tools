@@ -2,12 +2,12 @@ import type { ConfigContext, ExpoConfig } from 'expo/config';
 
 export default ({ config }: ConfigContext): ExpoConfig => ({
   ...config,
-  name: 'Bharat Job Result Tool',
-  slug: 'bharat-job-tool',
+  name: 'Nitecore Studio',
+  slug: 'nitecore-studio',
   version: '1.0.0',
   orientation: 'portrait',
   userInterfaceStyle: 'light',
-  scheme: 'bharatjobtool',
+  scheme: 'nitecorestudio',
   icon: './assets/tools/logo.png',
   extra: {
     ...config.extra,
@@ -16,13 +16,13 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
   plugins: [
     ['expo-splash-screen', { backgroundColor: '#4F46E5', image: './assets/tools/logo.png', imageWidth: 160 }],
     ['expo-image-picker', {
-      photosPermission: 'Allow Bharat Job Result Tool to access photos for resizing documents and photos.',
+      photosPermission: 'Allow Nitecore Studio to access photos for resizing documents and photos.',
     }],
     'expo-sharing',
   ],
-  ios: { supportsTablet: false, bundleIdentifier: 'com.nitecore.bharatjobtool' },
+  ios: { supportsTablet: false, bundleIdentifier: 'com.nitecore.studio' },
   android: {
-    package: 'com.nitecore.bharatjobtool',
+    package: 'com.nitecore.studio',
     versionCode: 1,
     adaptiveIcon: { foregroundImage: './assets/tools/logo.png', backgroundColor: '#4F46E5' },
     permissions: ['INTERNET', 'ACCESS_NETWORK_STATE', 'READ_MEDIA_IMAGES', 'READ_EXTERNAL_STORAGE'],

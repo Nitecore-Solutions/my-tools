@@ -1,32 +1,34 @@
-# Bharat Job Result Tool
+# Nitecore Studio
 
-A working replica of the 60-screen screenshot walkthrough: **26 tools**, an Expo/React Native mobile client, and a Node/Express API designed for Vercel with MongoDB Atlas and Cloudinary.
+A 26-tool mobile app by **Nitecore Solutions** for photo, signature, PDF and document tasks — Expo/React Native mobile client plus a Node/Express API designed for Vercel with MongoDB Atlas and Cloudinary.
 
-> This project lives in `F:\Company-Nitecore\tool app`. The existing `Meet-app` (PagalPagal) was **not modified**.
+> Tagline: **Photo, Signature & Document Tools** · Android package `com.nitecore.studio` · Google Play name `Nitecore Studio`
 
 ## Layout
 
 ```
-tool app/
-├─ mobile/    Expo SDK 57 · React Native 0.86 · TypeScript · React Navigation 7
-├─ backend/   Express 4 · Mongoose · Cloudinary · sharp · pdf-lib · Vercel handler
-├─ docs/      Test report, browser E2E runner, static server, screenshots
-├─ README.md  This file
-└─ DEPLOY.md  Atlas / Cloudinary / Vercel / custom domain / Play Store steps
+tool-app/
+├─ mobile/      Expo SDK 57 · React Native 0.86 · TypeScript · React Navigation 7
+├─ backend/     Express 4 · Mongoose · Cloudinary · sharp · pdf-lib · Vercel handler
+├─ play-store/  App icon (512/1024), feature graphic (1024×500), store listing kit
+├─ docs/        Test report, browser E2E runner, static server, screenshots
+├─ README.md    This file
+├─ DEPLOY.md    Atlas / Cloudinary / Vercel / custom domain / Play Store steps
+└─ handover.md  Full technical handover
 ```
 
 ## Run locally
 
 Terminal 1 — API:
 ```bash
-cd "F:\Company-Nitecore\tool app\backend"
+cd "F:\Company-Nitecore\tool-app\backend"
 npm install
 npm start                 # http://localhost:4000/api/health
 ```
 
 Terminal 2 — app with a clean cache:
 ```bash
-cd "F:\Company-Nitecore\tool app\mobile"
+cd "F:\Company-Nitecore\tool-app\mobile"
 npm install
 npx expo start -c
 ```
@@ -34,30 +36,28 @@ Scan the QR with Expo Go, press `a` for Android emulator, or `w` for web. For a 
 
 With no `.env` in `backend/`, files go to `backend/data/uploads/` and jobs to `backend/data/jobs.json` — the whole app works offline. Add Atlas/Cloudinary values to switch to the real services with no code changes.
 
-## Tests
+## Tests & maintenance
 
 ```bash
 npm run typecheck       # mobile TypeScript
 npm run export:web      # production web bundle
+npm run sync:catalog    # regenerate mobile offline catalog from backend/src/catalog.js
+npm run upload:templates # upload canonical templates/brand assets to Cloudinary
 npm run test:backend    # 21 API tests, all 26 tools
-npm run serve:web       # serve mobile/dist on :8081 (background)
-npm run test:ui         # 26/26 tools through headless Chrome
+npm run serve:web       # serve mobile/dist on :8081
+npm run test:ui         # 26/26 tools through headless Chrome (requires serve:web + backend)
 ```
 
-See [docs/TEST_REPORT.md](docs/TEST_REPORT.md) for the full results.
+See [docs/TEST_REPORT.md](docs/TEST_REPORT.md) for the full results and [handover.md](handover.md) for architecture, API and deployment details.
 
-## Answers to your infrastructure questions
+## Infrastructure notes
 
-**MongoDB Atlas free (M0 / 512 MB) — no freezes?** Yes for normal use, with caveats: it is shared vCPU/RAM (roughly 100 ops/s, 500 connections, 10 GB transfer/week) and Atlas **auto-pauses the cluster after 30 days with no connections** (email warning 7 days earlier) — you resume it manually or via the Atlas API, which adds a short cold start. This app stores only job metadata in Mongo (images/PDFs live in Cloudinary), so 512 MB is ample. There are no replicas/continuous backups on the free tier.
-
-**Cloudinary free (25 GB)?** Yes — 25 monthly credits cover about 25 GB storage, 25 GB bandwidth or 25,000 transformations. PDF templates and images fit comfortably; PDFs uploaded as `resource_type: raw` count against storage.
-
-**Vercel backend?** Yes. Hobby is free for personal/non-commercial use: 300 s max function duration, 100 GB transfer, 1M invocations, 4 h active CPU, and custom domains are supported. If the Play Store app is a commercial product, Vercel's terms require a **Pro plan ($20/month)**. Serverless has an ephemeral filesystem — this app is safe because every output is written to Cloudinary.
-
-**Change the Vercel domain to my purchased domain?** Yes — Project → Settings → Domains → add `api.yourdomain.com`, set the DNS record Vercel shows (A or CNAME), SSL is issued automatically. Then set `EXPO_PUBLIC_API_BASE_URL=https://api.yourdomain.com` in `mobile/.env` and rebuild/redeploy the app.
-
-**Play Store?** Build the signed AAB with EAS (`npm run build:aab` in `mobile/`), upload it in Google Play Console. A Google Play Developer account ($25 one-time) and your own signing key are required — publishing cannot be done from this workspace without your credentials.
+- **MongoDB Atlas free (M0 / 512 MB):** stores only job metadata (images/PDFs live in Cloudinary). Shared vCPU/RAM (~100 ops/s, 500 connections, 10 GB transfer/week); auto-pauses after 30 days with no connections. Add your current public IP (or `0.0.0.0/0`) to **Network Access** or SRV connections will be rejected with a TLS alert. Node's DNS resolver on some Windows/VPN setups points at `127.0.0.1` and refuses SRV queries; `backend/src/store.js` automatically retries Atlas via public DNS in that case.
+- **Cloudinary free (25 credits/month):** ~25 GB storage/bandwidth or 25,000 transformations; PDFs uploaded as `resource_type: raw` count against storage. Templates and brand assets live under `nitecore-studio/`.
+- **Vercel backend:** Hobby is free for personal/non-commercial use (60 s function limit); commercial use or ads require **Pro ($20/month)**, which also enables the 300 s `maxDuration` in `backend/vercel.json`. Serverless has an ephemeral filesystem — all outputs are written to Cloudinary.
+- **Custom domain:** Vercel Project → Settings → Domains → add `api.yourdomain.com`, set the DNS record, then set `EXPO_PUBLIC_API_BASE_URL=https://api.yourdomain.com` in `mobile/.env` and rebuild the app.
+- **Play Store:** build the signed AAB with `npm run build:aab` in `mobile/`, upload to Google Play Console. Requires a $25 developer account and your own signing key. Store artwork and listing copy are ready in `play-store/`.
 
 ## Where the UI comes from
 
-The logo and the four above-the-fold card illustrations were cropped directly from your screenshots into `mobile/assets/tools/`. Design tokens (indigo `#4F46E5`, green `#22C55E`, red `#DC2626`, pale page background `#F4F6FB`, pill chips, dashed upload zones) match the reference. The full tool list, categories, Hindi chips, forms, templates, lesson list and requirement chips are generated from `backend/src/catalog.js`, which the mobile app fetches at startup (with a bundled offline fallback).
+The app's design tokens (indigo `#4F46E5`, yellow `#FACC15`, pale page background `#F4F6FB`, pill chips, dashed upload zones) and the `Nitecore Studio` monogram logo in `mobile/assets/tools/` and `play-store/` are vector artwork generated for this brand. The full tool list, categories, quick filters, forms, templates, lesson list and requirement chips are generated from `backend/src/catalog.js`, which the mobile app fetches at startup (with a bundled offline fallback kept in sync via `npm run sync:catalog`).

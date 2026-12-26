@@ -32,12 +32,12 @@ export type Tool = {
 };
 
 export type Category = { id: string; label: string; icon: string };
-export type HindiChip = { id: string; label: string };
+export type QuickFilter = { id: string; label: string };
 
 export type Catalog = {
   tools: Tool[];
   categories: Category[];
-  hindiChips: HindiChip[];
+  quickFilters: QuickFilter[];
 };
 
 export type Extras = {

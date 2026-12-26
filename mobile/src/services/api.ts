@@ -22,7 +22,7 @@ export async function getCatalog(): Promise<Catalog> {
   return {
     tools: FALLBACK_CATALOG.tools as unknown as Catalog['tools'],
     categories: FALLBACK_CATALOG.categories as unknown as Catalog['categories'],
-    hindiChips: FALLBACK_CATALOG.hindiChips as unknown as Catalog['hindiChips'],
+    quickFilters: FALLBACK_CATALOG.quickFilters as unknown as Catalog['quickFilters'],
   };
 }
 

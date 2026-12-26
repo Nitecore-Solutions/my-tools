@@ -19,7 +19,7 @@ async function makePdf() {
   const doc = await PDFDocument.create();
   const page = doc.addPage([595, 842]);
   const font = await doc.embedFont(StandardFonts.Helvetica);
-  page.drawText('Bharat Job Result Tool - sample PDF', { x: 40, y: 780, size: 18, font });
+  page.drawText('Nitecore Studio - sample PDF', { x: 40, y: 780, size: 18, font });
   return Buffer.from(await doc.save());
 }
 
@@ -78,7 +78,7 @@ test('catalog and health', async () => {
   const cat = await (await fetch(`${base}/api/tools`)).json();
   assert.equal(cat.tools.length, 26);
   assert.equal(cat.categories.length, 5);
-  assert.equal(cat.hindiChips.length, 3);
+  assert.equal(cat.quickFilters.length, 3);
   const filtered = await (await fetch(`${base}/api/tools?category=govt`)).json();
   assert.equal(filtered.tools.length, 6);
   const search = await (await fetch(`${base}/api/tools?q=signature`)).json();
@@ -173,7 +173,7 @@ test('pdf editor', async () => {
 
 test('poster editor', async () => {
   const layers = [
-    { type: 'text', text: 'BHARAT JOB RESULT', x: 40, y: 80, fontSize: 54, bold: true, color: '#FFFFFF' },
+    { type: 'text', text: 'NITECORE STUDIO', x: 40, y: 80, fontSize: 54, bold: true, color: '#FFFFFF' },
     { type: 'rectangle', x: 40, y: 180, w: 720, h: 8, color: '#FACC15' },
   ];
   const json = await post('poster-editor', { layers: JSON.stringify(layers), background: '#111827' });

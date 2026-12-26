@@ -21,7 +21,7 @@ function createApp() {
   });
 
   app.use('/api', routes);
-  app.get('/', (_req, res) => res.json({ name: 'Bharat Job Result Tool API', docs: '/api/health', tools: '/api/tools' }));
+  app.get('/', (_req, res) => res.json({ name: 'Nitecore Studio API', docs: '/api/health', tools: '/api/tools' }));
 
   app.use((req, res) => res.status(404).json({ error: 'Not found', path: req.path }));
   app.use((err, _req, res, _next) => {

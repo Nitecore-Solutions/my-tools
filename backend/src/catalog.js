@@ -17,7 +17,7 @@ const tools = [
     description: 'Print your name and date on a photo online.',
     fields: [upload('image', 'Upload Image:', 'Choose file'), text('name', 'Name:', 'Enter your name'), date('date', 'Date:', 'dd-mm-yyyy')],
     action: { label: 'Generate Image', endpoint: '/api/tools/add-name-date', downloadLabel: 'Download Converted Image' },
-    info: { title: 'ADD NAME & DATE TO PHOTOS ONLINE', footer: 'BHARATJOBRESULT.COM' },
+    info: { title: 'ADD NAME & DATE TO PHOTOS ONLINE', footer: 'NITECORE SOLUTIONS' },
   },
   {
     id: 'photo-signature-joiner', title: 'Photo Signature Joiner', screenTitle: 'Photo Signature Joiner',
@@ -229,10 +229,10 @@ const categories = [
   { id: 'utility', label: 'Utility', icon: 'settings' },
 ];
 
-const hindiChips = [
-  { id: 'सरकारी रिजल्ट', label: 'सरकारी रिजल्ट' },
-  { id: 'सरकारी काम', label: 'सरकारी काम' },
-  { id: 'सरकारी योजना', label: 'सरकारी योजना' },
+const quickFilters = [
+  { id: 'Photo & Sign', label: 'Photo & Sign' },
+  { id: 'PDF & Docs', label: 'PDF & Docs' },
+  { id: 'Resize & Compress', label: 'Resize & Compress' },
 ];
 
 const typingLessons = [
@@ -277,6 +277,6 @@ function list({ category, q, tag } = {}) {
 }
 
 module.exports = {
-  tools, categories, hindiChips, typingLessons, idCardTemplates, bioDataTemplates, bannerIcons, resumeDesigns, list,
+  tools, categories, quickFilters, typingLessons, idCardTemplates, bioDataTemplates, bannerIcons, resumeDesigns, list,
   get: (id) => tools.find((t) => t.id === id),
 };

@@ -2,6 +2,7 @@
 
 const fs = require('node:fs');
 const crypto = require('node:crypto');
+const dns = require('node:dns');
 const config = require('./config');
 
 let Job = null;
@@ -22,14 +23,31 @@ function writeFile(jobs) {
   fs.writeFileSync(config.jobFile, JSON.stringify(jobs.slice(-2000), null, 2));
 }
 
-async function init() {
-  if (!config.mongo.enabled) return { mode: 'local-json' };
-  mongoose = require('mongoose');
-  await mongoose.connect(config.mongo.uri, {
+async function connectMongo() {
+  const opts = {
     dbName: config.mongo.dbName,
     serverSelectionTimeoutMS: 8000,
     maxPoolSize: 5,
-  });
+  };
+  try {
+    await mongoose.connect(config.mongo.uri, opts);
+  } catch (err) {
+    // Some Windows/VPN setups point Node's c-ares resolver at 127.0.0.1,
+    // which refuses SRV queries even though the OS resolver works fine.
+    if (err.code === 'ECONNREFUSED' && /querySrv/i.test(err.message || '')) {
+      console.warn('[store] local DNS refused SRV lookup; retrying Atlas with public DNS');
+      dns.setServers(['8.8.8.8', '1.1.1.1']);
+      await mongoose.connect(config.mongo.uri, opts);
+      return;
+    }
+    throw err;
+  }
+}
+
+async function init() {
+  if (!config.mongo.enabled) return { mode: 'local-json' };
+  mongoose = require('mongoose');
+  await connectMongo();
   const schema = new mongoose.Schema({
     jobId: { type: String, unique: true, index: true, required: true },
     toolId: { type: String, index: true, required: true },

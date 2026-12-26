@@ -1,15 +1,17 @@
 {
-  "name": "bharat-job-tool-backend",
+  "name": "nitecore-studio-backend",
   "version": "1.0.0",
   "private": true,
-  "description": "Bharat Job Result Tool API — Express, MongoDB Atlas, Cloudinary, Vercel serverless",
+  "description": "Nitecore Studio API — Express, MongoDB Atlas, Cloudinary, Vercel serverless",
   "main": "src/index.js",
   "scripts": {
     "dev": "node --watch src/index.js",
     "start": "node src/index.js",
     "test": "node --test tests/*.test.js",
     "test:e2e": "node --test tests/e2e.test.js",
-    "upload:templates": "node scripts/upload-templates.js"
+    "upload:templates": "node scripts/upload-templates.js",
+    "sync:catalog": "node scripts/sync-catalog.js",
+    "generate:brand": "node scripts/generate-brand-assets.js"
   },
   "engines": {
     "node": ">=20"
