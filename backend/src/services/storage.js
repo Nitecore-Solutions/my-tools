@@ -17,8 +17,14 @@ if (config.cloudinary.enabled) {
   cloudinary = v2;
 }
 
-fs.mkdirSync(config.uploadDir, { recursive: true });
-fs.mkdirSync(path.dirname(config.jobFile), { recursive: true });
+// Serverless filesystems (Vercel) are read-only; Cloudinary handles all output
+// storage there, so local directory creation must never crash module load.
+try {
+  fs.mkdirSync(config.uploadDir, { recursive: true });
+  fs.mkdirSync(path.dirname(config.jobFile), { recursive: true });
+} catch {
+  /* read-only filesystem — Cloudinary is the active provider */
+}
 
 const mimeFor = (ext) => ({
   png: 'image/png', jpg: 'image/jpeg', jpeg: 'image/jpeg', webp: 'image/webp',
@@ -52,8 +58,14 @@ async function uploadBuffer(buffer, { ext = 'png', folder = 'outputs', name, bas
     };
   }
   const filename = `${folder}-${base}-${crypto.randomUUID()}.${cleanExt}`;
-  const dest = path.join(config.uploadDir, filename);
-  fs.writeFileSync(dest, buffer);
+  let dest = path.join(config.uploadDir, filename);
+  try {
+    fs.mkdirSync(config.uploadDir, { recursive: true });
+    fs.writeFileSync(dest, buffer);
+  } catch {
+    dest = path.join(require('node:os').tmpdir(), filename);
+    fs.writeFileSync(dest, buffer);
+  }
   return {
     url: `${baseUrl || config.publicBase}/files/${filename}`,
     publicId: filename,

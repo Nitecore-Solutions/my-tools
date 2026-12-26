@@ -19,8 +19,14 @@ function readFile() {
 }
 
 function writeFile(jobs) {
-  fs.mkdirSync(require('node:path').dirname(config.jobFile), { recursive: true });
-  fs.writeFileSync(config.jobFile, JSON.stringify(jobs.slice(-2000), null, 2));
+  const payload = JSON.stringify(jobs.slice(-2000), null, 2);
+  try {
+    fs.mkdirSync(require('node:path').dirname(config.jobFile), { recursive: true });
+    fs.writeFileSync(config.jobFile, payload);
+  } catch {
+    // Read-only serverless filesystem: fall back to /tmp for the local mode.
+    fs.writeFileSync(require('node:path').join(require('node:os').tmpdir(), 'jobs.json'), payload);
+  }
 }
 
 async function connectMongo() {
