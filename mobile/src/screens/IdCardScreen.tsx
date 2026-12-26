@@ -2,7 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { View, ScrollView, Text, TouchableOpacity, StyleSheet } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
 import { getExtras, runTool } from '../services/api';
-import { pickImages } from '../services/picker';
+import { pickAnyImage } from '../services/picker';
 import { COLORS } from '../constants/theme';
 import { Card, Label, PrimaryButton, ResultView, ScreenHeader, TextInputField } from '../components/ui';
 import type { Extras, PickedFile, RunResult } from '../types';
@@ -82,7 +82,7 @@ export default function IdCardScreen() {
               <TextInputField value={v[k] || ''} onChangeText={(x) => set(k, x)} placeholder={label} />
             </View>
           ))}
-          <TouchableOpacity style={styles.upload} onPress={async () => { const p = await pickImages(); if (p[0]) setPhoto(p[0]); }}>
+          <TouchableOpacity style={styles.upload} onPress={async () => { const p = await pickAnyImage(); if (p[0]) setPhoto(p[0]); }}>
             <Text style={styles.uploadText}>↑  Upload Student Photo</Text>
           </TouchableOpacity>
           <PrimaryButton label="Download ID Card" onPress={submit} loading={busy} />

@@ -3,7 +3,7 @@ import { View, ScrollView, Text, TouchableOpacity, StyleSheet } from 'react-nati
 import { useNavigation } from '@react-navigation/native';
 import { Check } from 'lucide-react-native';
 import { getExtras, runTool } from '../services/api';
-import { pickImages } from '../services/picker';
+import { pickAnyImage } from '../services/picker';
 import { COLORS } from '../constants/theme';
 import { Card, Chip, Label, PageTitle, PrimaryButton, ResultView, ScreenHeader, TextInputField } from '../components/ui';
 import type { Extras, PickedFile, RunResult } from '../types';
@@ -51,7 +51,7 @@ export default function ResumeScreen() {
         <Card>
           <View style={styles.nameRow}>
             <View style={{ flex: 1 }}>{field('name', 'Name', 'Full Name')}</View>
-            <TouchableOpacity style={styles.photoBtn} onPress={async () => { const p = await pickImages(); if (p[0]) setPhoto(p[0]); }}>
+            <TouchableOpacity style={styles.photoBtn} onPress={async () => { const p = await pickAnyImage(); if (p[0]) setPhoto(p[0]); }}>
               <Text style={styles.photoText}>+ Photo</Text>
             </TouchableOpacity>
           </View>

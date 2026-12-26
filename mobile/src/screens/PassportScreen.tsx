@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { View, ScrollView, Text, StyleSheet } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
-import { pickImages } from '../services/picker';
+import { pickAnyImage } from '../services/picker';
 import { runTool } from '../services/api';
 import { COLORS } from '../constants/theme';
 import { Card, Chip, Description, Label, PageTitle, PrimaryButton, ResultView, ScreenHeader, Steps, UploadBox } from '../components/ui';
@@ -38,7 +38,7 @@ export default function PassportScreen() {
           <UploadBox
             label="Select Or Drag & Drop Image Here"
             hint={file?.name || 'PNG, JPG, JPEG up to 10MB'}
-            onPress={async () => { const p = await pickImages(); if (p[0]) { setFile(p[0]); setStep(1); } }}
+            onPress={async () => { const p = await pickAnyImage(); if (p[0]) { setFile(p[0]); setStep(1); } }}
             tone="teal"
           />
           <Label>Photo Size</Label>

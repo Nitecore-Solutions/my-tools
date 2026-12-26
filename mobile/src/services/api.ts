@@ -1,4 +1,6 @@
 import { Platform, Linking } from 'react-native';
+import { File as ExpoFile, Paths } from 'expo-file-system';
+import * as FileSystem from 'expo-file-system/legacy';
 import { API_BASE } from '../constants/config';
 import { FALLBACK_CATALOG } from '../data/catalog';
 import type { Catalog, Extras, Output, PickedFile, RunResult } from '../types';
@@ -38,18 +40,26 @@ export async function getExtras(): Promise<Extras> {
   };
 }
 
-async function appendFile(fd: FormData, key: string, file: PickedFile) {
+/**
+ * Expo SDK 56+ replaces global fetch with expo/fetch (WinterCG), whose FormData
+ * encoder only accepts string | Blob | { bytes() }. The old React Native
+ * `{ uri, name, type }` part throws "Unsupported FormDataPart implementation".
+ * On native we copy the picked URI into cache and append an expo-file-system
+ * File (which implements Blob) with the original filename; on web a browser
+ * Blob is appended.
+ */
+async function appendFile(fd: FormData, key: string, file: PickedFile, tempFiles: ExpoFile[]) {
   if (Platform.OS === 'web') {
-    try {
-      const res = await fetch(file.uri);
-      const blob = await res.blob();
-      fd.append(key, blob, file.name);
-      return;
-    } catch {
-      /* fall through */
-    }
+    const res = await fetch(file.uri);
+    const blob = await res.blob();
+    fd.append(key, blob, file.name);
+    return;
   }
-  fd.append(key, { uri: file.uri, name: file.name, type: file.type || 'application/octet-stream' } as unknown as Blob);
+  const safe = `${Date.now()}-${Math.random().toString(36).slice(2)}-${file.name.replace(/[^a-zA-Z0-9._-]/g, '_')}`.slice(0, 120);
+  const dest = new ExpoFile(Paths.cache, safe);
+  await FileSystem.copyAsync({ from: file.uri, to: dest.uri });
+  tempFiles.push(dest);
+  fd.append(key, new ExpoFile(dest.uri), file.name);
 }
 
 export async function runTool(
@@ -59,11 +69,16 @@ export async function runTool(
 ): Promise<RunResult> {
   const fd = new FormData();
   for (const [k, v] of Object.entries(values)) if (v !== undefined && v !== null) fd.append(k, String(v));
-  for (const [k, list] of Object.entries(files)) for (const f of list) await appendFile(fd, k, f);
-  const res = await fetch(`${API_BASE}/api/tools/${toolId}`, { method: 'POST', body: fd });
-  const json = await res.json().catch(() => ({}));
-  if (!res.ok) throw new Error(json.error || `Request failed (${res.status})`);
-  return json as RunResult;
+  const tempFiles: ExpoFile[] = [];
+  try {
+    for (const [k, list] of Object.entries(files)) for (const f of list) await appendFile(fd, k, f, tempFiles);
+    const res = await fetch(`${API_BASE}/api/tools/${toolId}`, { method: 'POST', body: fd });
+    const json = await res.json().catch(() => ({}));
+    if (!res.ok) throw new Error(json.error || `Request failed (${res.status})`);
+    return json as RunResult;
+  } finally {
+    for (const f of tempFiles) { try { f.delete(); } catch { /* ignore cleanup errors */ } }
+  }
 }
 
 export async function downloadOutput(output: Output) {

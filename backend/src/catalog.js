@@ -3,6 +3,8 @@
 // Single source of truth for the tool catalogue. The mobile app fetches this
 // from GET /api/tools and renders the home grid + generic tool forms from it.
 
+const IMAGE_FORMATS = ['JPG', 'PNG', 'WEBP', 'GIF', 'AVIF', 'TIFF', 'BMP', 'ICO', 'HEIC'];
+const ANY_IMAGE_HINT = 'JPG, PNG, WEBP, AVIF, HEIC, GIF, TIFF, BMP, ICO, SVG · up to 10MB';
 const chip = (key, label, options, def) => ({ type: 'chips', key, label, options, default: def });
 const text = (key, label, placeholder) => ({ type: 'text', key, label, placeholder });
 const date = (key, label, placeholder) => ({ type: 'date', key, label, placeholder });
@@ -15,7 +17,7 @@ const tools = [
     id: 'add-name-date', title: 'Add Name & Date', screenTitle: 'Add Name & Date',
     category: 'image', tags: ['photo'], preview: 'add-name-date.png', color: '#EEF2FF', icon: 'badge',
     description: 'Print your name and date on a photo online.',
-    fields: [upload('image', 'Upload Image:', 'Choose file'), text('name', 'Name:', 'Enter your name'), date('date', 'Date:', 'dd-mm-yyyy')],
+    fields: [upload('image', 'Upload Image:', ANY_IMAGE_HINT), text('name', 'Name:', 'Enter your name'), date('date', 'Date:', 'dd-mm-yyyy')],
     action: { label: 'Generate Image', endpoint: '/api/tools/add-name-date', downloadLabel: 'Download Converted Image' },
     info: { title: 'ADD NAME & DATE TO PHOTOS ONLINE', footer: 'NITECORE SOLUTIONS' },
   },
@@ -23,7 +25,7 @@ const tools = [
     id: 'photo-signature-joiner', title: 'Photo Signature Joiner', screenTitle: 'Photo Signature Joiner',
     category: 'image', tags: ['photo'], preview: 'photo-signature-joiner.png', color: '#EEF2FF', icon: 'layers',
     description: 'Join a candidate photo and signature into one sheet.',
-    fields: [upload('photo', '1. Candidate Photo', 'PNG, JPG, JPEG up to 10MB'), upload('signature', '2. Candidate Signature', 'PNG, JPG, JPEG up to 10MB')],
+    fields: [upload('photo', '1. Candidate Photo', ANY_IMAGE_HINT), upload('signature', '2. Candidate Signature', ANY_IMAGE_HINT)],
     action: { label: 'Join Photo & Signature', endpoint: '/api/tools/join-photo-signature', downloadLabel: 'Download Joined Image' },
   },
   {
@@ -65,14 +67,14 @@ const tools = [
   {
     id: 'image-to-20kb', title: 'Image to 20KB', screenTitle: 'Resize Image to 20KB',
     category: 'image', tags: ['compression'], color: '#FEF2F2', icon: 'compress',
-    fields: [upload('image', 'Upload an image', 'Choose file'), num('targetKb', 'Target File Size (KB)', '20', 20)],
+    fields: [upload('image', 'Upload an image', ANY_IMAGE_HINT), chip('format', 'Format', IMAGE_FORMATS, 'JPG'), num('targetKb', 'Target File Size (KB)', '20', 20)],
     action: { label: 'Resize Image', endpoint: '/api/tools/image-to-kb', downloadLabel: 'Download Resized Image' },
   },
   {
     id: 'pdf-to-jpg', title: 'PDF to JPG', screenTitle: 'PDF to Image Converter',
     category: 'pdf', tags: ['pdf'], color: '#FEF2F2', icon: 'image',
     description: 'Upload your PDF file, choose the output format, and view or save the converted images!',
-    fields: [file('pdf', 'Select PDF File', 'Choose file', 'application/pdf'), chip('format', 'Output Format', ['PNG', 'JPG', 'WEBP', 'GIF'], 'PNG')],
+    fields: [file('pdf', 'Select PDF File', 'Choose file', 'application/pdf'), chip('format', 'Output Format', IMAGE_FORMATS, 'PNG')],
     action: { label: 'Convert to Image', endpoint: '/api/tools/pdf-to-image', downloadLabel: 'Download Images' },
   },
   {
@@ -86,10 +88,10 @@ const tools = [
     id: 'image-resizer', title: 'Image Resizer', screenTitle: 'Resize Image Online',
     category: 'image', tags: ['resize'], color: '#EEF2FF', icon: 'maximize',
     fields: [
-      upload('image', 'Upload Image:', 'Choose file'),
+      upload('image', 'Upload Image:', ANY_IMAGE_HINT),
       num('width', 'Width', 'e.g. 300'), num('height', 'Height', 'e.g. 200'),
       chip('unit', 'Unit', ['Pixels', 'Inches', 'Cm', 'Mm'], 'Pixels'),
-      chip('format', 'Format', ['JPG', 'PNG', 'WEBP'], 'JPG'),
+      chip('format', 'Format', IMAGE_FORMATS, 'JPG'),
       num('targetKb', 'Target Size (KB) (optional)', 'e.g. 100'),
     ],
     action: { label: 'Resize Image', endpoint: '/api/tools/resize-image', downloadLabel: 'Download Resized Image' },
@@ -97,8 +99,8 @@ const tools = [
   {
     id: 'change-image-format', title: 'Change Image Format', screenTitle: 'Image File Converter',
     category: 'image', tags: ['format'], color: '#F5F3FF', icon: 'refresh',
-    description: 'Convert your image files between various formats (e.g., PNG, JPG, GIF, WEBP, HEIC).',
-    fields: [upload('image', 'Select Image File', 'Choose file'), chip('format', 'Target Format', ['PNG', 'JPG', 'GIF', 'WEBP', 'HEIC'], 'PNG')],
+    description: 'Convert your image files between JPG, PNG, WEBP, GIF, AVIF, TIFF, BMP, ICO and HEIC/HEIF (HEIC input supported; HEIC output uses AVIF).',
+    fields: [upload('image', 'Select Image File', ANY_IMAGE_HINT), chip('format', 'Target Format', IMAGE_FORMATS, 'PNG')],
     action: { label: 'Convert Image', endpoint: '/api/tools/convert-image', downloadLabel: 'Download Converted Image' },
   },
   {
@@ -109,24 +111,25 @@ const tools = [
       num('width', 'Width (px)', '140', 140), num('height', 'Height (px)', '60', 60), num('dpi', 'DPI', '200', 200),
       chip('unit', 'Unit', ['Pixels', 'Inches', 'Cm', 'Mm'], 'Pixels'),
       chip('targetKb', 'File Size Target', ['15 KB', '30 KB', '50 KB', 'Custom'], '15 KB'),
-      upload('image', 'Upload Signature Image', 'Choose file'), text('filename', 'Filename', 'Enter name'),
+      chip('format', 'Format', IMAGE_FORMATS, 'JPG'),
+      upload('image', 'Upload Signature Image', ANY_IMAGE_HINT), text('filename', 'Filename', 'Enter name'),
     ],
     action: { label: 'Resize Signature', endpoint: '/api/tools/resize-signature', downloadLabel: 'Download Resized Image' },
   },
   {
     id: 'remove-background', title: 'Remove Background', screenTitle: 'Remove Background',
     category: 'image', tags: ['photo'], color: '#F8FAFC', icon: 'scissors',
-    fields: [upload('image', 'Upload Image', 'PNG, JPG, JPEG up to 10MB')],
+    fields: [upload('image', 'Upload Image', ANY_IMAGE_HINT)],
     action: { label: 'Remove Background', endpoint: '/api/tools/remove-background', downloadLabel: 'Download PNG' },
   },
   {
     id: 'mb-to-kb', title: 'MB to KB', screenTitle: 'Resize Image Online',
     category: 'image', tags: ['compression'], color: '#F0FDF4', icon: 'compress',
     fields: [
-      upload('image', 'Upload Image:', 'Choose file'),
+      upload('image', 'Upload Image:', ANY_IMAGE_HINT),
       num('width', 'Width', 'e.g. 300'), num('height', 'Height', 'e.g. 200'),
       chip('unit', 'Unit', ['Pixels', 'Centimeters', 'Millimeters', 'Inches'], 'Pixels'),
-      chip('format', 'Format', ['JPG', 'PNG', 'WEBP'], 'JPG'),
+      chip('format', 'Format', IMAGE_FORMATS, 'JPG'),
       num('targetKb', 'Target Size (KB) (optional)', 'e.g. 100'),
     ],
     action: { label: 'Resize Image', endpoint: '/api/tools/resize-image', downloadLabel: 'Download Resized Image' },

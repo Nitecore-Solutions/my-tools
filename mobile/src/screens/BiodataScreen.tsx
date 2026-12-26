@@ -3,7 +3,7 @@ import { View, ScrollView, Text, TouchableOpacity, Modal, StyleSheet } from 'rea
 import { useNavigation } from '@react-navigation/native';
 import { Heart, ChevronDown, Image as ImageIcon } from 'lucide-react-native';
 import { getExtras, runTool } from '../services/api';
-import { pickImages } from '../services/picker';
+import { pickAnyImage } from '../services/picker';
 import { COLORS } from '../constants/theme';
 import { Card, Description, Label, PageTitle, PrimaryButton, ResultView, ScreenHeader, TextInputField } from '../components/ui';
 import type { Extras, PickedFile, RunResult } from '../types';
@@ -102,7 +102,7 @@ export default function BiodataScreen() {
               {([['profilePhoto', 'Profile Photo (Portrait)'], ['fullPhoto', 'Full Screen Photo (Optional, Page 2)']] as const).map(([k, l]) => (
                 <View key={k} style={styles.field}>
                   <Label>{l}</Label>
-                  <TouchableOpacity style={styles.photoBox} onPress={async () => { const p = await pickImages(); if (p[0]) setPhotos((old) => ({ ...old, [k]: p })); }}>
+                  <TouchableOpacity style={styles.photoBox} onPress={async () => { const p = await pickAnyImage(); if (p[0]) setPhotos((old) => ({ ...old, [k]: p })); }}>
                     <ImageIcon size={24} color="#9CA3AF" /><Text style={styles.photoText}>{photos[k]?.[0]?.name || 'Tap to select'}</Text>
                   </TouchableOpacity>
                 </View>

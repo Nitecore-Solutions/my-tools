@@ -18,7 +18,7 @@ export const FALLBACK_CATALOG = {
           "type": "upload",
           "key": "image",
           "label": "Upload Image:",
-          "hint": "Choose file",
+          "hint": "JPG, PNG, WEBP, AVIF, HEIC, GIF, TIFF, BMP, ICO, SVG · up to 10MB",
           "multiple": false,
           "accept": "image/*"
         },
@@ -62,7 +62,7 @@ export const FALLBACK_CATALOG = {
           "type": "upload",
           "key": "photo",
           "label": "1. Candidate Photo",
-          "hint": "PNG, JPG, JPEG up to 10MB",
+          "hint": "JPG, PNG, WEBP, AVIF, HEIC, GIF, TIFF, BMP, ICO, SVG · up to 10MB",
           "multiple": false,
           "accept": "image/*"
         },
@@ -70,7 +70,7 @@ export const FALLBACK_CATALOG = {
           "type": "upload",
           "key": "signature",
           "label": "2. Candidate Signature",
-          "hint": "PNG, JPG, JPEG up to 10MB",
+          "hint": "JPG, PNG, WEBP, AVIF, HEIC, GIF, TIFF, BMP, ICO, SVG · up to 10MB",
           "multiple": false,
           "accept": "image/*"
         }
@@ -245,9 +245,26 @@ export const FALLBACK_CATALOG = {
           "type": "upload",
           "key": "image",
           "label": "Upload an image",
-          "hint": "Choose file",
+          "hint": "JPG, PNG, WEBP, AVIF, HEIC, GIF, TIFF, BMP, ICO, SVG · up to 10MB",
           "multiple": false,
           "accept": "image/*"
+        },
+        {
+          "type": "chips",
+          "key": "format",
+          "label": "Format",
+          "options": [
+            "JPG",
+            "PNG",
+            "WEBP",
+            "GIF",
+            "AVIF",
+            "TIFF",
+            "BMP",
+            "ICO",
+            "HEIC"
+          ],
+          "default": "JPG"
         },
         {
           "type": "number",
@@ -287,10 +304,15 @@ export const FALLBACK_CATALOG = {
           "key": "format",
           "label": "Output Format",
           "options": [
-            "PNG",
             "JPG",
+            "PNG",
             "WEBP",
-            "GIF"
+            "GIF",
+            "AVIF",
+            "TIFF",
+            "BMP",
+            "ICO",
+            "HEIC"
           ],
           "default": "PNG"
         }
@@ -355,7 +377,7 @@ export const FALLBACK_CATALOG = {
           "type": "upload",
           "key": "image",
           "label": "Upload Image:",
-          "hint": "Choose file",
+          "hint": "JPG, PNG, WEBP, AVIF, HEIC, GIF, TIFF, BMP, ICO, SVG · up to 10MB",
           "multiple": false,
           "accept": "image/*"
         },
@@ -390,7 +412,13 @@ export const FALLBACK_CATALOG = {
           "options": [
             "JPG",
             "PNG",
-            "WEBP"
+            "WEBP",
+            "GIF",
+            "AVIF",
+            "TIFF",
+            "BMP",
+            "ICO",
+            "HEIC"
           ],
           "default": "JPG"
         },
@@ -417,13 +445,13 @@ export const FALLBACK_CATALOG = {
       ],
       "color": "#F5F3FF",
       "icon": "refresh",
-      "description": "Convert your image files between various formats (e.g., PNG, JPG, GIF, WEBP, HEIC).",
+      "description": "Convert your image files between JPG, PNG, WEBP, GIF, AVIF, TIFF, BMP, ICO and HEIC/HEIF (HEIC input supported; HEIC output uses AVIF).",
       "fields": [
         {
           "type": "upload",
           "key": "image",
           "label": "Select Image File",
-          "hint": "Choose file",
+          "hint": "JPG, PNG, WEBP, AVIF, HEIC, GIF, TIFF, BMP, ICO, SVG · up to 10MB",
           "multiple": false,
           "accept": "image/*"
         },
@@ -432,10 +460,14 @@ export const FALLBACK_CATALOG = {
           "key": "format",
           "label": "Target Format",
           "options": [
-            "PNG",
             "JPG",
-            "GIF",
+            "PNG",
             "WEBP",
+            "GIF",
+            "AVIF",
+            "TIFF",
+            "BMP",
+            "ICO",
             "HEIC"
           ],
           "default": "PNG"
@@ -506,10 +538,27 @@ export const FALLBACK_CATALOG = {
           "default": "15 KB"
         },
         {
+          "type": "chips",
+          "key": "format",
+          "label": "Format",
+          "options": [
+            "JPG",
+            "PNG",
+            "WEBP",
+            "GIF",
+            "AVIF",
+            "TIFF",
+            "BMP",
+            "ICO",
+            "HEIC"
+          ],
+          "default": "JPG"
+        },
+        {
           "type": "upload",
           "key": "image",
           "label": "Upload Signature Image",
-          "hint": "Choose file",
+          "hint": "JPG, PNG, WEBP, AVIF, HEIC, GIF, TIFF, BMP, ICO, SVG · up to 10MB",
           "multiple": false,
           "accept": "image/*"
         },
@@ -541,7 +590,7 @@ export const FALLBACK_CATALOG = {
           "type": "upload",
           "key": "image",
           "label": "Upload Image",
-          "hint": "PNG, JPG, JPEG up to 10MB",
+          "hint": "JPG, PNG, WEBP, AVIF, HEIC, GIF, TIFF, BMP, ICO, SVG · up to 10MB",
           "multiple": false,
           "accept": "image/*"
         }
@@ -567,7 +616,7 @@ export const FALLBACK_CATALOG = {
           "type": "upload",
           "key": "image",
           "label": "Upload Image:",
-          "hint": "Choose file",
+          "hint": "JPG, PNG, WEBP, AVIF, HEIC, GIF, TIFF, BMP, ICO, SVG · up to 10MB",
           "multiple": false,
           "accept": "image/*"
         },
@@ -602,7 +651,13 @@ export const FALLBACK_CATALOG = {
           "options": [
             "JPG",
             "PNG",
-            "WEBP"
+            "WEBP",
+            "GIF",
+            "AVIF",
+            "TIFF",
+            "BMP",
+            "ICO",
+            "HEIC"
           ],
           "default": "JPG"
         },

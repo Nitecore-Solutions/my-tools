@@ -22,8 +22,10 @@ fs.mkdirSync(path.dirname(config.jobFile), { recursive: true });
 
 const mimeFor = (ext) => ({
   png: 'image/png', jpg: 'image/jpeg', jpeg: 'image/jpeg', webp: 'image/webp',
-  gif: 'image/gif', pdf: 'application/pdf', heic: 'image/heic',
-}[ext] || 'application/octet-stream');
+  gif: 'image/gif', pdf: 'application/pdf', heic: 'image/heic', heif: 'image/heif',
+  avif: 'image/avif', tiff: 'image/tiff', tif: 'image/tiff', bmp: 'image/bmp', ico: 'image/x-icon',
+  svg: 'image/svg+xml', jxl: 'image/jxl',
+}[String(ext).toLowerCase()] || 'application/octet-stream');
 
 async function uploadBuffer(buffer, { ext = 'png', folder = 'outputs', name, baseUrl } = {}) {
   const cleanExt = String(ext).toLowerCase().replace(/[^a-z0-9]/g, '') || 'png';

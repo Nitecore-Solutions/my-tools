@@ -114,14 +114,14 @@ async function processTool(id, { files = {}, body = {} } = {}) {
       const img = first(files, 'image');
       if (!img) throw Object.assign(new Error('Image is required'), { status: 400 });
       const target = kb(pick(body, 'targetKb', body.size), 20);
-      return { outputs: [out(await image.compressToKb(img.buffer, target, 'jpg'), 'jpg')] };
+      const ext = image.canonicalExt(pick(body, 'format', 'JPG'));
+      return { outputs: [out(await image.compressToKb(img.buffer, target, ext), ext)] };
     }
     case 'pdf-to-jpg': {
       const doc = first(files, 'pdf') || first(files, 'file');
       if (!doc) throw Object.assign(new Error('PDF is required'), { status: 400 });
-      const fmt = String(pick(body, 'format', 'PNG')).toUpperCase();
-      const ext = fmt === 'JPG' ? 'jpg' : fmt.toLowerCase();
-      const imgs = await pdf.pdfToImages(doc.buffer, fmt);
+      const ext = image.canonicalExt(pick(body, 'format', 'PNG'));
+      const imgs = await pdf.pdfToImages(doc.buffer, ext);
       return { outputs: imgs.map((b, i) => out(b, ext, `page-${i + 1}.${ext}`)) };
     }
     case 'compress-pdf': {
@@ -135,23 +135,24 @@ async function processTool(id, { files = {}, body = {} } = {}) {
       const img = first(files, 'image') || first(files, 'files');
       if (!img) throw Object.assign(new Error('Image is required'), { status: 400 });
       const preset = id === 'signature-resizer' ? { width: 140, height: 60, unit: 'Pixels', dpi: 200, targetKb: 15 } : {};
+      const ext = image.canonicalExt(pick(body, 'format', 'JPG'));
       const opts = {
         width: pick(body, 'width', preset.width), height: pick(body, 'height', preset.height),
         unit: pick(body, 'unit', preset.unit || 'Pixels'), dpi: pick(body, 'dpi', preset.dpi || 200),
-        targetKb: kb(pick(body, 'targetKb'), preset.targetKb),
+        targetKb: kb(pick(body, 'targetKb'), preset.targetKb), format: ext,
       };
       const buf = await image.resizeExact(img.buffer, opts);
       let final = buf;
-      if (id === 'signature-resizer' && opts.targetKb) final = await image.compressToKb(buf, opts.targetKb, 'jpg');
-      return { outputs: [out(final, 'jpg', `${pick(body, 'filename', OUTPUT_NAMES[id]) || OUTPUT_NAMES[id]}.jpg`)] };
+      if (id === 'signature-resizer' && opts.targetKb) final = await image.compressToKb(buf, opts.targetKb, ext);
+      const base = String(pick(body, 'filename', OUTPUT_NAMES[id]) || OUTPUT_NAMES[id]).replace(/\.[^.]+$/, '');
+      return { outputs: [out(final, ext, `${base}.${ext}`)] };
     }
     case 'change-image-format':
     case 'jpg-converter': {
       const img = first(files, 'image') || first(files, 'files');
       if (!img) throw Object.assign(new Error('Image is required'), { status: 400 });
-      const fmt = tool.fixedFormat || pick(body, 'format', 'PNG');
-      const ext = String(fmt).toLowerCase() === 'jpeg' ? 'jpg' : String(fmt).toLowerCase();
-      return { outputs: [out(await image.convert(img.buffer, fmt), ext)] };
+      const ext = image.canonicalExt(tool.fixedFormat || pick(body, 'format', 'PNG'));
+      return { outputs: [out(await image.convert(img.buffer, ext), ext)] };
     }
     case 'remove-background': {
       const img = first(files, 'image');

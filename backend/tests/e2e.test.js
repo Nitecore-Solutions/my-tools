@@ -6,6 +6,7 @@ const sharp = require('sharp');
 const { PDFDocument, StandardFonts } = require('pdf-lib');
 const { createApp } = require('../src/server');
 const store = require('../src/store');
+const image = require('../src/services/image');
 
 const app = createApp();
 let server;
@@ -230,6 +231,46 @@ test('job lookup and history', async () => {
   const history = await (await fetch(`${base}/api/history?limit=5`)).json();
   assert.ok(history.items.length >= 5);
   assert.ok(history.total >= history.items.length);
+});
+
+test('all supported input image formats are accepted', async () => {
+  const base = await makeImage('#4F46E5', 120, 120);
+  const svg = Buffer.from('<svg xmlns="http://www.w3.org/2000/svg" width="120" height="120"><rect width="120" height="120" fill="indigo"/></svg>');
+  const inputs = {};
+  for (const ext of ['jpg', 'png', 'webp', 'gif', 'avif', 'tiff', 'bmp', 'ico', 'heic']) {
+    inputs[ext] = { buffer: await image.convert(base, ext), ext };
+  }
+  inputs.svg = { buffer: svg, ext: 'svg' };
+  for (const [ext, file] of Object.entries(inputs)) {
+    const json = await post('add-name-date', { name: `TEST ${ext}`, date: '12-11-2023' }, { image: file });
+    await verifyOutputs(json, '.jpg');
+  }
+});
+
+test('all supported output image formats are produced', async () => {
+  const base = await makeImage('#22C55E', 120, 120);
+  for (const fmt of image.SUPPORTED_FORMATS) {
+    const ext = image.canonicalExt(fmt);
+    const json = await post('change-image-format', { format: fmt }, { image: { buffer: base, ext: 'jpg' } });
+    await verifyOutputs(json, `.${ext}`);
+    const buf = Buffer.from(await (await fetch(json.outputs[0].url)).arrayBuffer());
+    if (ext === 'bmp') assert.equal(buf.subarray(0, 2).toString(), 'BM', 'BMP magic bytes');
+    else if (ext === 'ico') assert.equal(buf.readUInt16LE(2), 1, 'ICO type');
+    else {
+      const meta = await sharp(buf).metadata();
+      assert.ok(meta.width > 0 && meta.height > 0, `${ext} must be a valid image`);
+    }
+  }
+});
+
+test('format selection works across resizer and PDF-to-image tools', async () => {
+  const img = await makeImage('#F59E0B', 200, 150);
+  const resized = await post('image-resizer', { width: 100, height: 80, format: 'PNG' }, { image: { buffer: img, ext: 'jpg' } });
+  await verifyOutputs(resized, '.png');
+  const small = await post('image-to-20kb', { targetKb: 20, format: 'WEBP' }, { image: { buffer: img, ext: 'jpg' } });
+  await verifyOutputs(small, '.webp');
+  const pages = await post('pdf-to-jpg', { format: 'AVIF' }, { pdf: { buffer: await makePdf(), ext: 'pdf', mime: 'application/pdf' } });
+  await verifyOutputs(pages, '.avif');
 });
 
 test('validation errors return 400', async () => {

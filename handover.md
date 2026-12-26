@@ -3,7 +3,7 @@
 **Prepared:** 2026-12-23 (rebranded & updated 2026-12-26)  
 **Workspace:** `F:\Company-Nitecore\tool-app`  
 **Version:** 1.0.0 · **App name:** Nitecore Studio · **Package:** `com.nitecore.studio`  
-**Status:** Rebranded to Nitecore Studio (Nitecore Solutions); connected to live MongoDB Atlas (`cluster0.o8v0een`, DB `nitecore_studio`) and Cloudinary (`majztkd8`, folder `nitecore-studio`); 27 canonical templates/brand assets uploaded; Play Store icon + feature graphic generated in `play-store/`. Pushed to `https://github.com/Nitecore-Solutions/my-tools.git` (`main`). Vercel deployment and `.aab` build pending auth/IP allowlist.
+**Status:** Rebranded to Nitecore Studio (Nitecore Solutions); connected to live MongoDB Atlas (`cluster0.o8v0een`, DB `nitecore_studio`) and Cloudinary (`majztkd8`, folder `nitecore-studio`); 27 canonical templates/brand assets uploaded; Play Store icon + feature graphic generated in `play-store/`; all common image formats supported for input/output; Expo SDK 57 native upload fix applied. Pushed to `https://github.com/Nitecore-Solutions/my-tools.git` (`main`). Vercel deployment and `.aab` build handled by the owner.
 
 ---
 
@@ -267,14 +267,16 @@ See `DEPLOY.md` for the full click-by-click guide. Summary:
 | Check | Command | Result |
 | --- | --- | --- |
 | Connectivity | `GET /api/health` | `storage: cloudinary`, `database: mongodb`, `tools: 26` |
-| Backend E2E | `npm run test:backend` | **21/21 passed** (~66 s with live providers); validates all 26 tools, Cloudinary output URLs, image dimensions via `sharp`, `%PDF` magic bytes, MongoDB job lookup/history, 400/404 handling |
+| Backend E2E | `npm run test:backend` | **24/24 passed** (~90 s with live providers); validates all 26 tools, all 10 input formats (JPG/PNG/WebP/GIF/AVIF/HEIC/TIFF/BMP/ICO/SVG), all 9 output formats, format-aware resizer/PDF-to-image, Cloudinary URLs, `%PDF` magic bytes, MongoDB job lookup/history, 400/404 |
 | Mobile typecheck | `npm run typecheck` | **PASS** (strict TypeScript) |
 | Mobile web export | `npm run export:web` | **PASS** (3 bundles, 16 assets in `mobile/dist`) |
-| Browser UI E2E | `npm run test:ui` | **26/26 passed, 0 page/console errors** (requires `serve:web` + `backend` running first) |
+| Browser UI E2E | `npm run test:ui` | **26/26 passed, 0 page/console errors** (requires `serve:web` + `backend` running first; verified 26 Dec 2026 with Atlas + Cloudinary live) |
 | Cloudinary templates | `npm run upload:templates` (in `backend/`) | **27 canonical templates/brand assets** uploaded under `nitecore-studio/templates/` and `nitecore-studio/brand/`; inventory in `backend/data/cloudinary-templates.json`. Old-brand Cloudinary prefix (65 assets) deleted. |
 
 Fixes made to support live providers:
-- `backend/src/store.js` `toPlain()` now uses `doc.toObject()` for Mongoose documents (object spread dropped schema paths such as `jobId`, breaking every job-based test).
+- `backend/src/store.js`: `toPlain()` uses `doc.toObject()` for Mongoose documents; `connectMongo()` retries Atlas with public DNS when a Windows loopback resolver refuses SRV queries (`querySrv ECONNREFUSED`).
+- `mobile/src/services/api.ts`: Expo SDK 57's `expo/fetch` rejects RN `{ uri, name, type }` FormData parts (`Unsupported FormDataPart implementation`). Native uploads now copy the picked file into cache and append `expo-file-system`'s `File` (implements `Blob`) with the original filename; temp files are cleaned up afterwards.
+- `backend/src/services/image.js`: added BMP/ICO pure-JS codecs, unified `convert`/`encodeFormat`/`canonicalExt`, format-aware resizing & KB compression, and `decodeAny` for all formats across every tool.
 - `backend/tests/e2e.test.js` `test.after()` calls `store.close()` so `node --test` exits cleanly with an open MongoDB connection.
 - `docs/serve.js` and `docs/ui-e2e-all.js` now derive paths from `__dirname` and auto-detect system Chrome.
 
@@ -295,7 +297,7 @@ Generated test artifacts: 206 legacy local files in `backend/data/uploads/`, 249
 **Functional approximations / limitations (documented as intentional in `docs/TEST_REPORT.md`):**
 
 3. `pdf.js` uses `pdf-lib` standard Helvetica fonts and strips all non-ASCII characters via `ascii()` — Hindi/Devanagari or unicode text in resumes, bio data, ID cards, and PDF editor annotations is dropped. `editPdf` only modifies the first page. `compressPdf` rasterizes pages (loss of selectable text).
-4. `image.js` `removeBackground` is a brightness/chroma heuristic for white backgrounds, not AI segmentation; `convert(..., 'HEIC')` returns PNG because `sharp` cannot encode HEIC.
+4. `image.js` `removeBackground` is a brightness/chroma heuristic for white backgrounds, not AI segmentation. HEIC/HEIF **input** is fully supported; requesting HEIC **output** produces AVIF (`.avif`) because this libheif build has no HEVC encoder. Animated GIF/AVIF inputs use the first frame.
 5. `poster-editor`: the UI hints "Tap layer to select • Drag to position" but drag, layer editing, undo/redo, and "Add Photo" layer image data are not implemented (buttons only add fixed layers); backend `image.poster` ignores `image` layers without `data`.
 6. Several UI controls are collected but ignored by the backend processors: `ResumeScreen` photo, `BiodataScreen` `profilePhoto`/`fullPhoto`, `PassportScreen` `size` chip (always 413×531 2×4 sheet), `format` chip on `image-resizer`/`mb-to-kb` (always JPG), `pdf-editor` shapes/signatures (UI supports text annotations only).
 7. `config.js` parses `RATE_LIMIT_*` and `DEV_FALLBACK`, but no rate-limiting middleware exists and `DEV_FALLBACK` is never read. `store.js` local-JSON mode caps history at 2,000 records.
@@ -323,7 +325,7 @@ Generated test artifacts: 206 legacy local files in `backend/data/uploads/`, 249
 - [x] Rebrand to **Nitecore Studio** (package `com.nitecore.studio`), generate vector logo + Play Store icon/feature graphic, re-upload templates to Cloudinary `nitecore-studio/`, delete old brand assets.
 - [x] Fix Atlas SRV `ECONNREFUSED` on Windows loopback DNS (`store.js` retries with public DNS); add Atlas IP allowlist note to `DEPLOY.md`.
 - [ ] Fix stale `action.endpoint` values in `backend/src/catalog.js` (21 of 26 tools; mobile ignores them).
-- [ ] Add current public IP (`47.31.73.252`) or `0.0.0.0/0` to MongoDB Atlas **Network Access** so live Atlas connections succeed.
+- [x] Add `0.0.0.0/0` to MongoDB Atlas **Network Access**; live Atlas connections verified (`database: mongodb`, 194 jobs).
 - [ ] Log in to Vercel CLI (`npx vercel login`), deploy `backend/` with the env vars from `backend/.env`, and verify `/api/health`.
 - [ ] Set `EXPO_PUBLIC_API_BASE_URL=https://<your-vercel-domain>` in `mobile/.env`, run `npm run build:aab` (EAS already authenticated), and upload the AAB to Google Play Console with `play-store/` assets.
 - [ ] Wire up rate limiting (env vars already exist) and protect `/api/history` + output URLs before going public.

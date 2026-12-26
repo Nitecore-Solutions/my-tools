@@ -2,7 +2,7 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { View, ScrollView, Text, TouchableOpacity, Image, StyleSheet } from 'react-native';
 import { useRoute, useNavigation } from '@react-navigation/native';
 import { getCatalog, runTool } from '../services/api';
-import { pickImages, pickPdf } from '../services/picker';
+import { pickAnyImage, pickPdf } from '../services/picker';
 import { COLORS } from '../constants/theme';
 import { Card, Chip, Description, FileChooserRow, InfoCard, Label, PageTitle, PrimaryButton, ResultView, ScreenHeader, TextInputField, UploadBox } from '../components/ui';
 import type { Field, PickedFile, RunResult, Tool } from '../types';
@@ -43,7 +43,7 @@ export default function ToolScreen() {
       if (doc) setFiles((p) => ({ ...p, [f.key]: [doc] }));
       return;
     }
-    const picked = await pickImages(Boolean(f.multiple));
+    const picked = await pickAnyImage(Boolean(f.multiple));
     if (picked.length) setFiles((p) => ({ ...p, [f.key]: f.multiple ? [...(p[f.key] || []), ...picked] : picked }));
   };
 
