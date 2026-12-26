@@ -3,6 +3,7 @@ const fs = require('fs');
 const path = require('path');
 
 const root = path.resolve(__dirname, '..', 'mobile', 'dist');
+const port = Number(process.env.PORT || 8081);
 const types = { '.html': 'text/html', '.js': 'application/javascript', '.png': 'image/png', '.ico': 'image/x-icon', '.json': 'application/json', '.css': 'text/css' };
 
 http.createServer((req, res) => {
@@ -14,4 +15,4 @@ http.createServer((req, res) => {
     res.writeHead(200, { 'Content-Type': types[path.extname(file)] || 'application/octet-stream' });
     res.end(buf);
   });
-}).listen(8081, () => console.log('static server on 8081 -> ' + root));
+}).listen(port, () => console.log(`static server on ${port} -> ${root}`));

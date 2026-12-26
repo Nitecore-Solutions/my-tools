@@ -81,13 +81,16 @@ export default function ToolScreen() {
             }
             if (f.type === 'upload') {
               const hasPdf = Boolean(f.accept?.includes('pdf'));
+              const count = files[f.key]?.length || 0;
+              const label = /^Selected Images \(\d+\)$/.test(f.label) ? `Selected Images (${count})` : f.label;
+              const hint = count && /^No images selected/.test(f.hint || '') ? `${count} image${count > 1 ? 's' : ''} selected · Tap to add more` : f.hint;
               const name = files[f.key]?.map((x) => x.name).join(', ');
               const fileRow = hasPdf || FILE_ROW_TOOLS.has(tool.id);
               if (fileRow) {
                 const uri = files[f.key]?.[0]?.uri;
                 return (
                   <View key={f.key} style={styles.block}>
-                    <FileChooserRow label={f.label} onPress={() => pick(f)} fileName={name} />
+                    <FileChooserRow label={label} onPress={() => pick(f)} fileName={name} />
                     {!hasPdf ? (
                       <View style={styles.preview}>
                         <Text style={styles.previewLabel}>Original Image Preview:</Text>
@@ -97,7 +100,7 @@ export default function ToolScreen() {
                   </View>
                 );
               }
-              return <View key={f.key} style={styles.block}><UploadBox label={f.label} hint={f.hint} onPress={() => pick(f)} fileName={name} tone={tool.category === 'govt' ? 'orange' : 'blue'} /></View>;
+              return <View key={f.key} style={styles.block}><UploadBox label={label} hint={hint} onPress={() => pick(f)} fileName={name} tone={tool.category === 'govt' ? 'orange' : 'blue'} /></View>;
             }
             if (f.type === 'toggle') {
               const on = values[f.key] === 'true';
