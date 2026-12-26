@@ -8,3 +8,6 @@ mobile/.env
 *.log
 docs/fail-*.png
 .DS_Store
+
+.vercel
+.env*
