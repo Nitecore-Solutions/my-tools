@@ -81,6 +81,29 @@ export async function runTool(
   }
 }
 
+/** Try to save a downloaded image directly to the device Gallery / Downloads.
+ *  Expo Go builds vary in which native Media Library module they include, so
+ *  both the legacy and new APIs are optional and wrapped in try/catch. */
+async function saveImageToGallery(uri: string): Promise<boolean> {
+  try {
+    const Legacy = await import('expo-media-library/legacy');
+    const perm = await Legacy.requestPermissionsAsync(false);
+    if (perm.granted) {
+      await Legacy.createAssetAsync(uri);
+      return true;
+    }
+  } catch { /* legacy module unavailable in this Expo Go build */ }
+  try {
+    const ML = await import('expo-media-library');
+    const perm = await ML.requestPermissionsAsync(false);
+    if (perm.granted) {
+      await ML.Asset.create(uri);
+      return true;
+    }
+  } catch { /* next-gen module unavailable in this Expo Go build */ }
+  return false;
+}
+
 export async function downloadOutput(output: Output) {
   if (Platform.OS === 'web') {
     const a = document.createElement('a');
@@ -92,29 +115,22 @@ export async function downloadOutput(output: Output) {
     a.remove();
     return;
   }
-  const FileSystem = await import('expo-file-system/legacy');
-  const Sharing = await import('expo-sharing');
-  const MediaLibrary = await import('expo-media-library');
-  const safeName = (output.name || 'output').replace(/[^a-zA-Z0-9._-]/g, '_');
-  const dest = `${FileSystem.cacheDirectory}${Date.now()}-${safeName}`;
   try {
+    const FileSystem = await import('expo-file-system/legacy');
+    const Sharing = await import('expo-sharing');
+    const safeName = (output.name || 'output').replace(/[^a-zA-Z0-9._-]/g, '_');
+    const dest = `${FileSystem.cacheDirectory}${Date.now()}-${safeName}`;
     const downloaded = await FileSystem.downloadAsync(output.url, dest);
     if (downloaded.status !== 200) throw new Error(`Could not download file (HTTP ${downloaded.status})`);
+
     const isImage = /^image\//.test(output.mime) || /\.(png|jpe?g|webp|gif|avif|bmp|ico|tiff?|heic|heif)$/i.test(safeName);
-    if (isImage) {
-      try {
-        const permission = await MediaLibrary.requestPermissionsAsync(false);
-        if (permission.granted) {
-          await MediaLibrary.Asset.create(downloaded.uri);
-          Alert.alert('Saved', `${output.name} was saved to your gallery.`);
-          return;
-        }
-      } catch {
-        // Fall through to the system share sheet if Media Library is unavailable.
-      }
+    if (isImage && await saveImageToGallery(downloaded.uri)) {
+      Alert.alert('Saved', `${output.name} was saved to your gallery.`);
+      return;
     }
+
     if (await Sharing.isAvailableAsync()) {
-      await Sharing.shareAsync(downloaded.uri, { mimeType: output.mime, dialogTitle: output.name });
+      await Sharing.shareAsync(downloaded.uri, { mimeType: output.mime, dialogTitle: `Save ${output.name}` });
       return;
     }
     await Linking.openURL(output.url);
