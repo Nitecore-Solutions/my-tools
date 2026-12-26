@@ -5,12 +5,12 @@
 
 const IMAGE_FORMATS = ['JPG', 'PNG', 'WEBP', 'GIF', 'AVIF', 'TIFF', 'BMP', 'ICO', 'HEIC'];
 const ANY_IMAGE_HINT = 'JPG, PNG, WEBP, AVIF, HEIC, GIF, TIFF, BMP, ICO, SVG · up to 10MB';
-const chip = (key, label, options, def) => ({ type: 'chips', key, label, options, default: def });
-const text = (key, label, placeholder) => ({ type: 'text', key, label, placeholder });
-const date = (key, label, placeholder) => ({ type: 'date', key, label, placeholder });
-const num = (key, label, placeholder, def) => ({ type: 'number', key, label, placeholder, default: def });
-const upload = (key, label, hint, multiple = false) => ({ type: 'upload', key, label, hint, multiple, accept: 'image/*' });
-const file = (key, label, hint, accept) => ({ type: 'upload', key, label, hint, accept });
+const chip = (key, label, options, def, required = def === undefined) => ({ type: 'chips', key, label, options, default: def, required });
+const text = (key, label, placeholder, required = true) => ({ type: 'text', key, label, placeholder, required });
+const date = (key, label, placeholder, required = true) => ({ type: 'date', key, label, placeholder, required });
+const num = (key, label, placeholder, def, required = def === undefined) => ({ type: 'number', key, label, placeholder, default: def, required });
+const upload = (key, label, hint, multiple = false, required = true) => ({ type: 'upload', key, label, hint, multiple, accept: 'image/*', required });
+const file = (key, label, hint, accept, required = true) => ({ type: 'upload', key, label, hint, accept, required });
 
 const tools = [
   {
@@ -44,7 +44,7 @@ const tools = [
     id: 'age-calculator', title: 'Age Calculator', screenTitle: 'Age Calculator Tool',
     category: 'utility', tags: [], preview: 'age-calculator.png', color: '#ECFDF5', icon: 'calendar',
     description: "Enter your date of birth and today's or a specific reference date to calculate your age in years, months, days, and more.",
-    fields: [date('dob', 'Your Date of Birth:', 'YYYY-MM-DD'), date('reference', "Enter Today's Date or Specific Date:", 'YYYY-MM-DD')],
+    fields: [date('dob', 'Your Date of Birth:', 'YYYY-MM-DD'), date('reference', "Enter Today's Date or Specific Date:", 'YYYY-MM-DD', false)],
     action: { label: 'Calculate Age', endpoint: '/api/tools/age', resultKind: 'json' },
   },
   {
@@ -92,7 +92,7 @@ const tools = [
       num('width', 'Width', 'e.g. 300'), num('height', 'Height', 'e.g. 200'),
       chip('unit', 'Unit', ['Pixels', 'Inches', 'Cm', 'Mm'], 'Pixels'),
       chip('format', 'Format', IMAGE_FORMATS, 'JPG'),
-      num('targetKb', 'Target Size (KB) (optional)', 'e.g. 100'),
+      num('targetKb', 'Target Size (KB) (optional)', 'e.g. 100', undefined, false),
     ],
     action: { label: 'Resize Image', endpoint: '/api/tools/resize-image', downloadLabel: 'Download Resized Image' },
   },
@@ -112,7 +112,7 @@ const tools = [
       chip('unit', 'Unit', ['Pixels', 'Inches', 'Cm', 'Mm'], 'Pixels'),
       chip('targetKb', 'File Size Target', ['15 KB', '30 KB', '50 KB', 'Custom'], '15 KB'),
       chip('format', 'Format', IMAGE_FORMATS, 'JPG'),
-      upload('image', 'Upload Signature Image', ANY_IMAGE_HINT), text('filename', 'Filename', 'Enter name'),
+      upload('image', 'Upload Signature Image', ANY_IMAGE_HINT), text('filename', 'Filename', 'Enter name', false),
     ],
     action: { label: 'Resize Signature', endpoint: '/api/tools/resize-signature', downloadLabel: 'Download Resized Image' },
   },
@@ -130,7 +130,7 @@ const tools = [
       num('width', 'Width', 'e.g. 300'), num('height', 'Height', 'e.g. 200'),
       chip('unit', 'Unit', ['Pixels', 'Centimeters', 'Millimeters', 'Inches'], 'Pixels'),
       chip('format', 'Format', IMAGE_FORMATS, 'JPG'),
-      num('targetKb', 'Target Size (KB) (optional)', 'e.g. 100'),
+      num('targetKb', 'Target Size (KB) (optional)', 'e.g. 100', undefined, false),
     ],
     action: { label: 'Resize Image', endpoint: '/api/tools/resize-image', downloadLabel: 'Download Resized Image' },
   },

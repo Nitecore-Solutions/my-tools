@@ -20,6 +20,7 @@ export default function ToolScreen() {
   const [busy, setBusy] = useState(false);
   const [result, setResult] = useState<RunResult | null>(null);
   const [error, setError] = useState('');
+  const [missing, setMissing] = useState<Record<string, boolean>>({});
 
   useEffect(() => {
     let alive = true;
@@ -35,7 +36,10 @@ export default function ToolScreen() {
   }, [toolId]);
 
   const fields = useMemo(() => tool?.fields || [], [tool]);
-  const setValue = (k: string, v: string) => setValues((p) => ({ ...p, [k]: v }));
+  const setValue = (k: string, v: string) => {
+    setValues((p) => ({ ...p, [k]: v }));
+    setMissing((p) => ({ ...p, [k]: false }));
+  };
 
   const pick = async (f: Field) => {
     if (f.accept?.includes('pdf')) {
@@ -47,8 +51,28 @@ export default function ToolScreen() {
     if (picked.length) setFiles((p) => ({ ...p, [f.key]: f.multiple ? [...(p[f.key] || []), ...picked] : picked }));
   };
 
+  const validate = () => {
+    const bad: Record<string, boolean> = {};
+    for (const f of fields) {
+      if (f.required === false) continue;
+      const filled = f.type === 'upload'
+        ? (files[f.key]?.length || 0) > 0
+        : String(values[f.key] ?? '').trim() !== '';
+      if (!filled) bad[f.key] = true;
+    }
+    setMissing(bad);
+    const first = fields.find((f) => bad[f.key]);
+    if (first) {
+      setError(`${first.label.replace(/:$/, '')} is required`);
+      return false;
+    }
+    return true;
+  };
+
   const submit = async () => {
-    setBusy(true); setError(''); setResult(null);
+    setError(''); setResult(null);
+    if (!validate()) return;
+    setBusy(true);
     try { setResult(await runTool(toolId, values, files)); }
     catch (e: any) { setError(e?.message || 'Something went wrong'); }
     finally { setBusy(false); }
@@ -90,7 +114,7 @@ export default function ToolScreen() {
                 const uri = files[f.key]?.[0]?.uri;
                 return (
                   <View key={f.key} style={styles.block}>
-                    <FileChooserRow label={label} onPress={() => pick(f)} fileName={name} />
+                    <FileChooserRow label={missing[f.key] ? `${label} (required)` : label} onPress={() => pick(f)} fileName={name} />
                     {!hasPdf ? (
                       <View style={styles.preview}>
                         <Text style={styles.previewLabel}>Original Image Preview:</Text>
@@ -100,7 +124,7 @@ export default function ToolScreen() {
                   </View>
                 );
               }
-              return <View key={f.key} style={styles.block}><UploadBox label={label} hint={hint} onPress={() => pick(f)} fileName={name} tone={tool.category === 'govt' ? 'orange' : 'blue'} /></View>;
+              return <View key={f.key} style={styles.block}><UploadBox label={label} hint={missing[f.key] ? 'Please select a file first' : hint} onPress={() => pick(f)} fileName={name} tone={missing[f.key] ? 'red' : tool.category === 'govt' ? 'orange' : 'blue'} /></View>;
             }
             if (f.type === 'toggle') {
               const on = values[f.key] === 'true';
@@ -118,10 +142,11 @@ export default function ToolScreen() {
                 <Label>{f.label}</Label>
                 <TextInputField
                   value={values[f.key] || ''}
-                  onChangeText={(v) => setValue(f.key, v)}
+                  onChangeText={(v) => { setValue(f.key, v); setMissing((p) => ({ ...p, [f.key]: false })); }}
                   placeholder={f.placeholder}
                   keyboardType={f.type === 'number' ? 'numeric' : f.type === 'date' ? 'default' : 'default'}
                   multiline={f.type === 'textarea'}
+                  hasError={Boolean(missing[f.key])}
                 />
               </View>
             );

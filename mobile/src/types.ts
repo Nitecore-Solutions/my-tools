@@ -8,6 +8,7 @@ export type Field = {
   hint?: string;
   multiple?: boolean;
   accept?: string;
+  required?: boolean;
 };
 
 export type Tool = {

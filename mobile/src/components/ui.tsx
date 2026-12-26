@@ -53,12 +53,12 @@ export function Label({ children }: { children: React.ReactNode }) {
   return <Text style={styles.label}>{children}</Text>;
 }
 
-export function TextInputField({ value, onChangeText, placeholder, keyboardType, multiline }: {
-  value: string; onChangeText: (v: string) => void; placeholder?: string; keyboardType?: any; multiline?: boolean;
+export function TextInputField({ value, onChangeText, placeholder, keyboardType, multiline, hasError }: {
+  value: string; onChangeText: (v: string) => void; placeholder?: string; keyboardType?: any; multiline?: boolean; hasError?: boolean;
 }) {
   return (
     <TextInput
-      style={[styles.input, multiline && { height: 96, textAlignVertical: 'top' }]}
+      style={[styles.input, multiline && { height: 96, textAlignVertical: 'top' }, hasError && { borderColor: COLORS.red }]}
       value={value}
       onChangeText={onChangeText}
       placeholder={placeholder}

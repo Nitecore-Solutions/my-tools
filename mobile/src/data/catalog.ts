@@ -20,19 +20,22 @@ export const FALLBACK_CATALOG = {
           "label": "Upload Image:",
           "hint": "JPG, PNG, WEBP, AVIF, HEIC, GIF, TIFF, BMP, ICO, SVG · up to 10MB",
           "multiple": false,
-          "accept": "image/*"
+          "accept": "image/*",
+          "required": true
         },
         {
           "type": "text",
           "key": "name",
           "label": "Name:",
-          "placeholder": "Enter your name"
+          "placeholder": "Enter your name",
+          "required": true
         },
         {
           "type": "date",
           "key": "date",
           "label": "Date:",
-          "placeholder": "dd-mm-yyyy"
+          "placeholder": "dd-mm-yyyy",
+          "required": true
         }
       ],
       "action": {
@@ -64,7 +67,8 @@ export const FALLBACK_CATALOG = {
           "label": "1. Candidate Photo",
           "hint": "JPG, PNG, WEBP, AVIF, HEIC, GIF, TIFF, BMP, ICO, SVG · up to 10MB",
           "multiple": false,
-          "accept": "image/*"
+          "accept": "image/*",
+          "required": true
         },
         {
           "type": "upload",
@@ -72,7 +76,8 @@ export const FALLBACK_CATALOG = {
           "label": "2. Candidate Signature",
           "hint": "JPG, PNG, WEBP, AVIF, HEIC, GIF, TIFF, BMP, ICO, SVG · up to 10MB",
           "multiple": false,
-          "accept": "image/*"
+          "accept": "image/*",
+          "required": true
         }
       ],
       "action": {
@@ -100,7 +105,8 @@ export const FALLBACK_CATALOG = {
           "label": "Selected Images (0)",
           "hint": "No images selected · Tap to add images from gallery",
           "multiple": true,
-          "accept": "image/*"
+          "accept": "image/*",
+          "required": true
         },
         {
           "type": "chips",
@@ -111,7 +117,8 @@ export const FALLBACK_CATALOG = {
             "A5",
             "Letter"
           ],
-          "default": "A4"
+          "default": "A4",
+          "required": false
         },
         {
           "type": "chips",
@@ -121,14 +128,16 @@ export const FALLBACK_CATALOG = {
             "Portrait",
             "Landscape"
           ],
-          "default": "Portrait"
+          "default": "Portrait",
+          "required": false
         },
         {
           "type": "number",
           "key": "margin",
           "label": "Margin (mm):",
           "placeholder": "10",
-          "default": 10
+          "default": 10,
+          "required": false
         }
       ],
       "action": {
@@ -152,13 +161,15 @@ export const FALLBACK_CATALOG = {
           "type": "date",
           "key": "dob",
           "label": "Your Date of Birth:",
-          "placeholder": "YYYY-MM-DD"
+          "placeholder": "YYYY-MM-DD",
+          "required": true
         },
         {
           "type": "date",
           "key": "reference",
           "label": "Enter Today's Date or Specific Date:",
-          "placeholder": "YYYY-MM-DD"
+          "placeholder": "YYYY-MM-DD",
+          "required": false
         }
       ],
       "action": {
@@ -185,7 +196,8 @@ export const FALLBACK_CATALOG = {
           "key": "pdf",
           "label": "Select PDF File",
           "hint": "Choose PDF document",
-          "accept": "application/pdf"
+          "accept": "application/pdf",
+          "required": true
         }
       ],
       "action": {
@@ -221,7 +233,8 @@ export const FALLBACK_CATALOG = {
           "label": "Select Or Drag & Drop Image Here",
           "hint": "Tap to select an image",
           "multiple": false,
-          "accept": "image/*"
+          "accept": "image/*",
+          "required": true
         }
       ],
       "action": {
@@ -247,7 +260,8 @@ export const FALLBACK_CATALOG = {
           "label": "Upload an image",
           "hint": "JPG, PNG, WEBP, AVIF, HEIC, GIF, TIFF, BMP, ICO, SVG · up to 10MB",
           "multiple": false,
-          "accept": "image/*"
+          "accept": "image/*",
+          "required": true
         },
         {
           "type": "chips",
@@ -264,14 +278,16 @@ export const FALLBACK_CATALOG = {
             "ICO",
             "HEIC"
           ],
-          "default": "JPG"
+          "default": "JPG",
+          "required": false
         },
         {
           "type": "number",
           "key": "targetKb",
           "label": "Target File Size (KB)",
           "placeholder": "20",
-          "default": 20
+          "default": 20,
+          "required": false
         }
       ],
       "action": {
@@ -297,7 +313,8 @@ export const FALLBACK_CATALOG = {
           "key": "pdf",
           "label": "Select PDF File",
           "hint": "Choose file",
-          "accept": "application/pdf"
+          "accept": "application/pdf",
+          "required": true
         },
         {
           "type": "chips",
@@ -314,7 +331,8 @@ export const FALLBACK_CATALOG = {
             "ICO",
             "HEIC"
           ],
-          "default": "PNG"
+          "default": "PNG",
+          "required": false
         }
       ],
       "action": {
@@ -340,7 +358,8 @@ export const FALLBACK_CATALOG = {
           "key": "pdf",
           "label": "SELECT PDF DOCUMENT",
           "hint": "Select document from device storage",
-          "accept": "application/pdf"
+          "accept": "application/pdf",
+          "required": true
         },
         {
           "type": "chips",
@@ -353,7 +372,8 @@ export const FALLBACK_CATALOG = {
             "400",
             "500"
           ],
-          "default": "200"
+          "default": "200",
+          "required": false
         }
       ],
       "action": {
@@ -379,19 +399,22 @@ export const FALLBACK_CATALOG = {
           "label": "Upload Image:",
           "hint": "JPG, PNG, WEBP, AVIF, HEIC, GIF, TIFF, BMP, ICO, SVG · up to 10MB",
           "multiple": false,
-          "accept": "image/*"
+          "accept": "image/*",
+          "required": true
         },
         {
           "type": "number",
           "key": "width",
           "label": "Width",
-          "placeholder": "e.g. 300"
+          "placeholder": "e.g. 300",
+          "required": true
         },
         {
           "type": "number",
           "key": "height",
           "label": "Height",
-          "placeholder": "e.g. 200"
+          "placeholder": "e.g. 200",
+          "required": true
         },
         {
           "type": "chips",
@@ -403,7 +426,8 @@ export const FALLBACK_CATALOG = {
             "Cm",
             "Mm"
           ],
-          "default": "Pixels"
+          "default": "Pixels",
+          "required": false
         },
         {
           "type": "chips",
@@ -420,13 +444,15 @@ export const FALLBACK_CATALOG = {
             "ICO",
             "HEIC"
           ],
-          "default": "JPG"
+          "default": "JPG",
+          "required": false
         },
         {
           "type": "number",
           "key": "targetKb",
           "label": "Target Size (KB) (optional)",
-          "placeholder": "e.g. 100"
+          "placeholder": "e.g. 100",
+          "required": false
         }
       ],
       "action": {
@@ -453,7 +479,8 @@ export const FALLBACK_CATALOG = {
           "label": "Select Image File",
           "hint": "JPG, PNG, WEBP, AVIF, HEIC, GIF, TIFF, BMP, ICO, SVG · up to 10MB",
           "multiple": false,
-          "accept": "image/*"
+          "accept": "image/*",
+          "required": true
         },
         {
           "type": "chips",
@@ -470,7 +497,8 @@ export const FALLBACK_CATALOG = {
             "ICO",
             "HEIC"
           ],
-          "default": "PNG"
+          "default": "PNG",
+          "required": false
         }
       ],
       "action": {
@@ -497,21 +525,24 @@ export const FALLBACK_CATALOG = {
           "key": "width",
           "label": "Width (px)",
           "placeholder": "140",
-          "default": 140
+          "default": 140,
+          "required": false
         },
         {
           "type": "number",
           "key": "height",
           "label": "Height (px)",
           "placeholder": "60",
-          "default": 60
+          "default": 60,
+          "required": false
         },
         {
           "type": "number",
           "key": "dpi",
           "label": "DPI",
           "placeholder": "200",
-          "default": 200
+          "default": 200,
+          "required": false
         },
         {
           "type": "chips",
@@ -523,7 +554,8 @@ export const FALLBACK_CATALOG = {
             "Cm",
             "Mm"
           ],
-          "default": "Pixels"
+          "default": "Pixels",
+          "required": false
         },
         {
           "type": "chips",
@@ -535,7 +567,8 @@ export const FALLBACK_CATALOG = {
             "50 KB",
             "Custom"
           ],
-          "default": "15 KB"
+          "default": "15 KB",
+          "required": false
         },
         {
           "type": "chips",
@@ -552,7 +585,8 @@ export const FALLBACK_CATALOG = {
             "ICO",
             "HEIC"
           ],
-          "default": "JPG"
+          "default": "JPG",
+          "required": false
         },
         {
           "type": "upload",
@@ -560,13 +594,15 @@ export const FALLBACK_CATALOG = {
           "label": "Upload Signature Image",
           "hint": "JPG, PNG, WEBP, AVIF, HEIC, GIF, TIFF, BMP, ICO, SVG · up to 10MB",
           "multiple": false,
-          "accept": "image/*"
+          "accept": "image/*",
+          "required": true
         },
         {
           "type": "text",
           "key": "filename",
           "label": "Filename",
-          "placeholder": "Enter name"
+          "placeholder": "Enter name",
+          "required": false
         }
       ],
       "action": {
@@ -592,7 +628,8 @@ export const FALLBACK_CATALOG = {
           "label": "Upload Image",
           "hint": "JPG, PNG, WEBP, AVIF, HEIC, GIF, TIFF, BMP, ICO, SVG · up to 10MB",
           "multiple": false,
-          "accept": "image/*"
+          "accept": "image/*",
+          "required": true
         }
       ],
       "action": {
@@ -618,19 +655,22 @@ export const FALLBACK_CATALOG = {
           "label": "Upload Image:",
           "hint": "JPG, PNG, WEBP, AVIF, HEIC, GIF, TIFF, BMP, ICO, SVG · up to 10MB",
           "multiple": false,
-          "accept": "image/*"
+          "accept": "image/*",
+          "required": true
         },
         {
           "type": "number",
           "key": "width",
           "label": "Width",
-          "placeholder": "e.g. 300"
+          "placeholder": "e.g. 300",
+          "required": true
         },
         {
           "type": "number",
           "key": "height",
           "label": "Height",
-          "placeholder": "e.g. 200"
+          "placeholder": "e.g. 200",
+          "required": true
         },
         {
           "type": "chips",
@@ -642,7 +682,8 @@ export const FALLBACK_CATALOG = {
             "Millimeters",
             "Inches"
           ],
-          "default": "Pixels"
+          "default": "Pixels",
+          "required": false
         },
         {
           "type": "chips",
@@ -659,13 +700,15 @@ export const FALLBACK_CATALOG = {
             "ICO",
             "HEIC"
           ],
-          "default": "JPG"
+          "default": "JPG",
+          "required": false
         },
         {
           "type": "number",
           "key": "targetKb",
           "label": "Target Size (KB) (optional)",
-          "placeholder": "e.g. 100"
+          "placeholder": "e.g. 100",
+          "required": false
         }
       ],
       "action": {
@@ -692,7 +735,8 @@ export const FALLBACK_CATALOG = {
           "label": "Image to JPG Converter",
           "hint": "Drag & drop an image here, or click to select",
           "multiple": false,
-          "accept": "image/*"
+          "accept": "image/*",
+          "required": true
         }
       ],
       "action": {
@@ -814,7 +858,8 @@ export const FALLBACK_CATALOG = {
           "label": "Click to Upload Signature Scan",
           "hint": "JPEG Only (Black Ink Required)",
           "multiple": false,
-          "accept": "image/*"
+          "accept": "image/*",
+          "required": true
         }
       ],
       "action": {
@@ -851,7 +896,8 @@ export const FALLBACK_CATALOG = {
           "label": "Click to Upload Passport Photo",
           "hint": "JPG/JPEG Only",
           "multiple": false,
-          "accept": "image/*"
+          "accept": "image/*",
+          "required": true
         }
       ],
       "action": {
@@ -888,7 +934,8 @@ export const FALLBACK_CATALOG = {
           "label": "Click to Upload Signature",
           "hint": "JPG, JPEG Only",
           "multiple": false,
-          "accept": "image/*"
+          "accept": "image/*",
+          "required": true
         }
       ],
       "action": {
@@ -925,7 +972,8 @@ export const FALLBACK_CATALOG = {
           "label": "Click to Upload Photo",
           "hint": "JPG, JPEG Only",
           "multiple": false,
-          "accept": "image/*"
+          "accept": "image/*",
+          "required": true
         }
       ],
       "action": {
@@ -961,7 +1009,8 @@ export const FALLBACK_CATALOG = {
           "label": "Click to Upload UPSC Photo",
           "hint": "JPG, JPEG Only (White Background)",
           "multiple": false,
-          "accept": "image/*"
+          "accept": "image/*",
+          "required": true
         }
       ],
       "action": {
@@ -997,7 +1046,8 @@ export const FALLBACK_CATALOG = {
           "label": "Click to Upload Signature",
           "hint": "JPG, PNG, JPEG Only",
           "multiple": false,
-          "accept": "image/*"
+          "accept": "image/*",
+          "required": true
         },
         {
           "type": "chips",
@@ -1007,7 +1057,8 @@ export const FALLBACK_CATALOG = {
             "10 KB",
             "20 KB"
           ],
-          "default": "20 KB"
+          "default": "20 KB",
+          "required": false
         }
       ],
       "action": {

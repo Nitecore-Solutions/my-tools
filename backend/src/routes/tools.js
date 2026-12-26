@@ -55,6 +55,16 @@ router.post('/tools/:id', upload.any(), asyncRoute(async (req, res) => {
   const body = { ...req.body };
   if (tool.fixedFormat) body.format = tool.fixedFormat;
 
+  // Enforce compulsory fields declared in the catalog so empty submissions are rejected.
+  const missing = (tool.fields || []).find((f) => {
+    if (f.required === false) return false;
+    const filled = f.type === 'upload'
+      ? (files[f.key]?.length || 0) > 0
+      : String(body[f.key] ?? '').trim() !== '';
+    return !filled;
+  });
+  if (missing) throw httpError(`${missing.label.replace(/:$/, '')} is required`, 400);
+
   const started = Date.now();
   const processed = await processTool(id, { files, body });
   const outputs = [];

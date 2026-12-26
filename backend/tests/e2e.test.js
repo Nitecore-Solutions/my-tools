@@ -276,6 +276,13 @@ test('format selection works across resizer and PDF-to-image tools', async () =>
 test('validation errors return 400', async () => {
   const res = await fetch(`${base}/api/tools/add-name-date`, { method: 'POST', body: form({}, {}) });
   assert.equal(res.status, 400);
+  assert.match((await res.json()).error, /Upload Image.*required/i);
+  const img = await makeImage();
+  const res2 = await fetch(`${base}/api/tools/add-name-date`, {
+    method: 'POST', body: form({}, { image: { buffer: img, ext: 'jpg' } }),
+  });
+  assert.equal(res2.status, 400);
+  assert.match((await res2.json()).error, /Name.*required/i);
   const res2 = await fetch(`${base}/api/tools/does-not-exist`, { method: 'POST', body: form() });
   assert.equal(res2.status, 404);
 });

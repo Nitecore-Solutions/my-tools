@@ -9,5 +9,8 @@
       "maxDuration": 300,
       "memory": 1024
     }
+  },
+  "outputFileTracingIncludes": {
+    "/api/index": ["**/node_modules/pdfjs-dist/**"]
   }
 }

@@ -4,6 +4,12 @@ const { PDFDocument, StandardFonts, rgb } = require('pdf-lib');
 const sharp = require('sharp');
 const image = require('./image');
 
+// pdf-to-img resolves pdfjs-dist/package.json and loads node-canvas dynamically;
+// static requires ensure Vercel's file tracer bundles them into the serverless function.
+require('pdfjs-dist/package.json');
+require.resolve('pdfjs-dist/legacy/build/pdf.worker.mjs');
+require('canvas');
+
 const PAGE_SIZES = {
   A4: [595.28, 841.89],
   A5: [419.53, 595.28],
