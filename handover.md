@@ -271,7 +271,8 @@ See `DEPLOY.md` for the full click-by-click guide.
 5. **EAS / Android builds:** EAS project `@nitecore-solutions/nitecore-studio` (ID `9621ec5d-5f0e-4908-a3be-2f80d2844ae5`), remote keystore managed by EAS.
    - Preview APKs built with `npx eas-cli build --platform android --profile preview --non-interactive` from `mobile/`:
      - `30ab8843-...` — LAN IP `http://10.177.197.251:4000` build (for local testing)
-     - `f6f906a5-6f48-44be-853b-3fc16f304a56` — **current build, baked with live Vercel URL** (`eb6943a`): https://expo.dev/artifacts/eas/Fszctx8bvdZipRCASpWPl5siqJs5v434Sp5x8q76J3Y.apk
+     - `f6f906a5-...` — superseded (EAS ignored gitignored `.env`, so it fell back to `localhost:4000`)
+     - **`2909f2c8-7e82-48cd-9831-3f94a253d98a` — current installable APK** (`56fc2ba`, verified bundle contains `https://my-tools-indol-delta.vercel.app`, zero `localhost:4000`, compulsory-field validation included): https://expo.dev/artifacts/eas/FTS7ttl0RFydjC9T_D4TYdgRXSe0rJq7CsVc874yIqA.apk
    - Signed AAB for Google Play: `npm run build:aab` (`production` profile). Play Store upload requires a $25 developer account; listing assets + copy are ready in `play-store/`.
 6. **Cost/compliance caveats:** Vercel Hobby is **non-commercial** (60 s function cap); use Pro ($20/mo) for commercial use/ads and the full 300 s `maxDuration`. `/api/history` is unauthenticated and generated file URLs are public (add auth / signed URLs before public scale).
 
