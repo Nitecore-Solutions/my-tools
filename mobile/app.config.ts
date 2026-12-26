@@ -19,6 +19,9 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
       photosPermission: 'Allow Nitecore Studio to access photos for resizing documents and photos.',
     }],
     'expo-sharing',
+    ['expo-media-library', {
+      photosPermission: 'Allow Nitecore Studio to save generated images to your gallery.',
+    }],
   ],
   ios: { supportsTablet: false, bundleIdentifier: 'com.nitecore.studio' },
   android: {

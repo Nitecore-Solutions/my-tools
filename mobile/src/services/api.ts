@@ -1,4 +1,4 @@
-import { Platform, Linking } from 'react-native';
+import { Alert, Platform, Linking } from 'react-native';
 import { File as ExpoFile, Paths } from 'expo-file-system';
 import * as FileSystem from 'expo-file-system/legacy';
 import { API_BASE } from '../constants/config';
@@ -94,11 +94,33 @@ export async function downloadOutput(output: Output) {
   }
   const FileSystem = await import('expo-file-system/legacy');
   const Sharing = await import('expo-sharing');
-  const ext = output.name.split('.').pop() || 'png';
-  const dest = `${FileSystem.cacheDirectory}${Date.now()}-${output.name}`;
-  await FileSystem.downloadAsync(output.url, dest);
-  if (await Sharing.isAvailableAsync()) await Sharing.shareAsync(dest, { mimeType: output.mime, dialogTitle: output.name });
-  else await Linking.openURL(output.url);
+  const MediaLibrary = await import('expo-media-library');
+  const safeName = (output.name || 'output').replace(/[^a-zA-Z0-9._-]/g, '_');
+  const dest = `${FileSystem.cacheDirectory}${Date.now()}-${safeName}`;
+  try {
+    const downloaded = await FileSystem.downloadAsync(output.url, dest);
+    if (downloaded.status !== 200) throw new Error(`Could not download file (HTTP ${downloaded.status})`);
+    const isImage = /^image\//.test(output.mime) || /\.(png|jpe?g|webp|gif|avif|bmp|ico|tiff?|heic|heif)$/i.test(safeName);
+    if (isImage) {
+      try {
+        const permission = await MediaLibrary.requestPermissionsAsync(false);
+        if (permission.granted) {
+          await MediaLibrary.Asset.create(downloaded.uri);
+          Alert.alert('Saved', `${output.name} was saved to your gallery.`);
+          return;
+        }
+      } catch {
+        // Fall through to the system share sheet if Media Library is unavailable.
+      }
+    }
+    if (await Sharing.isAvailableAsync()) {
+      await Sharing.shareAsync(downloaded.uri, { mimeType: output.mime, dialogTitle: output.name });
+      return;
+    }
+    await Linking.openURL(output.url);
+  } catch (err: any) {
+    Alert.alert('Download failed', err?.message || 'Could not save the file. Please try again.');
+  }
 }
 
 export async function ping(): Promise<boolean> {

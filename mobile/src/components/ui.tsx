@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 import {
   View, Text, TouchableOpacity, TextInput, Image, ScrollView, ActivityIndicator, StyleSheet, Platform, StatusBar,
 } from 'react-native';
@@ -211,6 +211,12 @@ export function InfoCard({ title, footer }: { title?: string; footer?: string })
 export function ResultView({ outputs, result, downloadLabel = 'Download' }: {
   outputs: Output[]; result: Record<string, unknown> | null; downloadLabel?: string;
 }) {
+  const [saving, setSaving] = useState(false);
+  const save = async (o: Output) => {
+    setSaving(true);
+    try { await require('../services/api').downloadOutput(o); }
+    finally { setSaving(false); }
+  };
   if (result) {
     return (
       <Card style={{ marginTop: 16, padding: 16 }}>
@@ -228,9 +234,14 @@ export function ResultView({ outputs, result, downloadLabel = 'Download' }: {
       <Text style={styles.resultTitle}>Your file is ready</Text>
       {imageOutputs[0] ? <Image source={{ uri: imageOutputs[0].url }} style={styles.resultImage} resizeMode="contain" /> : null}
       {outputs.map((o) => (
-        <TouchableOpacity key={o.url} style={[styles.downloadBtn, { marginTop: 10 }]} onPress={() => require('../services/api').downloadOutput(o)}>
+        <TouchableOpacity
+          key={o.url}
+          disabled={saving}
+          style={[styles.downloadBtn, { marginTop: 10 }, saving && { opacity: 0.6 }]}
+          onPress={() => save(o)}
+        >
           <Download size={18} color="#fff" />
-          <Text style={styles.buttonText}>{downloadLabel} · {o.name}</Text>
+          <Text style={styles.buttonText}>{saving ? 'Saving…' : `${downloadLabel} · ${o.name}`}</Text>
         </TouchableOpacity>
       ))}
       <View style={styles.doneRow}><Check size={16} color={COLORS.greenDark} /><Text style={styles.doneText}>Job completed</Text></View>
