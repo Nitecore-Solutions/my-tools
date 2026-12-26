@@ -184,7 +184,7 @@ npx expo start -c
 
 | Variable | Default | Purpose |
 | --- | --- | --- |
-| `EXPO_PUBLIC_API_BASE_URL` | `https://my-tools-indol-delta.vercel.app` | API base URL baked into the bundle by Expo; also mirrored in `app.config.ts` `extra.apiBaseUrl` |
+| `EXPO_PUBLIC_API_BASE_URL` | `https://my-tools-indol-delta.vercel.app` | API base URL baked into the bundle by Expo; also mirrored in `app.config.ts` `extra.apiBaseUrl`. **Must also be set as an EAS Environment Variable** (`eas env:set production/preview --name EXPO_PUBLIC_API_BASE_URL --value https://my-tools-indol-delta.vercel.app --visibility plaintext`) because `.env*` is gitignored and therefore excluded from EAS build archives. |
 
 **Vercel / EAS authentication in this workspace:** Vercel CLI is authenticated as `nitecoresolutions-4406` and linked to `nitecore-solutions/my-tools` with **Root Directory `backend`** (deploy with `npx vercel --prod` from the repo root). EAS CLI is authenticated as `nitecore-solutions` with project `@nitecore-solutions/nitecore-studio` (ID `9621ec5d-5f0e-4908-a3be-2f80d2844ae5`, stored in `mobile/app.config.ts` `extra.eas.projectId`). Git pushes use the Windows `credential.helper=store` credential for `github.com`; `gh` CLI is not logged in.
 
@@ -247,6 +247,8 @@ Categories: `all`, `image`, `pdf`, `govt`, `utility`. Quick filters: `Photo & Si
 
 Preset govt tools all route through the same `case` group in `processors.js` using `tool.preset` from the catalog (overridable by posted body fields).
 
+**Compulsory fields:** catalog field helpers emit `required` (true for uploads and fields with no default; `required: false` for optional `age-calculator.reference`, `signature-resizer.filename`, and `targetKb` on resizers). `ToolScreen.submit()` validates all required fields before calling the API (red border + `"<label> is required"` error), and `POST /api/tools/:id` enforces the same rule server-side (400).
+
 **Image format support (all 26 tools):** `decodeAny()` in `backend/src/services/image.js` accepts JPG, PNG, WebP, GIF, AVIF, HEIC/HEIF, TIFF, BMP, ICO and SVG (pure-JS BMP/ICO codecs included). `canonicalExt()`/`encodeFormat()` produce JPG, PNG, WebP, GIF, AVIF, TIFF, BMP, ICO (HEIC output yields AVIF). `mobile/src/services/picker.ts` `pickAnyImage()` falls back to `DocumentPicker` for gallery-hidden formats.
 
 **Catalog extras:**
@@ -264,7 +266,7 @@ See `DEPLOY.md` for the full click-by-click guide.
 1. **MongoDB Atlas M0 (free, 512 MB):** `cluster0.o8v0een`, DB `nitecore_studio`, `Network Access = 0.0.0.0/0` (required for Vercel serverless). Password must be URL-encoded in `MONGODB_URI`. Auto-pauses after 30 days of no connections.
 2. **Cloudinary (free, 25 monthly credits):** cloud `majztkd8`, folder `nitecore-studio`; backend signs uploads server-side; PDFs use `resource_type: raw` (with no extension in `public_id` so public delivery works).
 3. **Vercel backend — LIVE:** `https://my-tools-indol-delta.vercel.app` (project `nitecore-solutions/my-tools`, **Root Directory `backend`**, Node 26.x, `vercel.json` routes all paths to `api/index.js`, 300 s / 1024 MB). Deploy from the **repo root** with `npx vercel --prod --yes`; env vars are set in Vercel Project Settings (`NODE_ENV=production`, `PUBLIC_BASE_URL`, `CORS_ORIGINS`, `MONGODB_URI`, `MONGODB_DB`, `CLOUDINARY_*`, `MAX_UPLOAD_MB=10`). `backend/scripts/push-vercel-env.ps1` can sync all keys from `backend/.env`. `/api/health` returns `ok: true`, `storage: cloudinary`, `database: mongodb`, `tools: 26`.
-   - **Important serverless fix:** `storage.js`/`store.js` must never call `fs.mkdirSync()` on `/var/task` (read-only → EROFS 500); both now catch and fall back to `/tmp`, and all outputs go to Cloudinary.
+   - **Important serverless fixes:** (a) `storage.js`/`store.js` must never call `fs.mkdirSync()` on `/var/task` (read-only → EROFS 500); both catch and fall back to `/tmp`, and all outputs go to Cloudinary. (b) `pdf-to-img` dynamically resolves `pdfjs-dist/package.json` and `pdf.worker.mjs`; `backend/src/services/pdf.js` uses static `require('pdfjs-dist/package.json')` + `require.resolve('pdfjs-dist/legacy/build/pdf.worker.mjs')` + `require('canvas')` and `vercel.json` has `outputFileTracingIncludes: { "/api/index": ["**/node_modules/pdfjs-dist/**"] }` so `pdf-to-jpg` and `compress-pdf` work on Vercel.
 4. **Custom domain (optional):** Vercel Project → Settings → Domains → add `api.yourdomain.com`, set DNS, auto TLS; then update `EXPO_PUBLIC_API_BASE_URL` in `mobile/.env` and rebuild the app.
 5. **EAS / Android builds:** EAS project `@nitecore-solutions/nitecore-studio` (ID `9621ec5d-5f0e-4908-a3be-2f80d2844ae5`), remote keystore managed by EAS.
    - Preview APKs built with `npx eas-cli build --platform android --profile preview --non-interactive` from `mobile/`:
@@ -292,6 +294,8 @@ Key fixes made during this phase:
 - `backend/src/store.js`: `toPlain()` uses `doc.toObject()`; `connectMongo()` retries Atlas with public DNS on Windows loopback `querySrv ECONNREFUSED`; local `writeFile` falls back to `/tmp` on read-only FS.
 - `backend/src/services/storage.js`: guarded `mkdirSync` for read-only Vercel `/var/task` (fixes `EROFS` 500); local write falls back to `/tmp`; MIME map covers all image formats.
 - `backend/src/server.js`: `/files` sends `Content-Disposition: attachment`; malformed image uploads return 400 instead of 500.
+- `backend/src/catalog.js`, `backend/src/routes/tools.js`, `mobile/src/screens/ToolScreen.tsx`, `mobile/src/components/ui.tsx`: compulsory field validation on both client and API.
+- `backend/src/services/pdf.js` + `backend/vercel.json`: static traces for `pdfjs-dist` + `canvas` so PDF rendering tools work on Vercel.
 - `backend/src/services/image.js`: BMP/ICO pure-JS codecs, unified `convert`/`encodeFormat`/`canonicalExt`/`decodeAny`, format-aware resizing & KB compression across all tools.
 - `mobile/src/services/api.ts`: Expo SDK 57 `expo/fetch` rejects RN `{ uri, name, type }` FormData parts (`Unsupported FormDataPart implementation`) — native uploads now copy to cache and append `expo-file-system`'s `File` (`Blob`); downloads use Cloudinary `/fl_attachment/` (`Content-Disposition: attachment`) for direct Android Downloads, optional `expo-media-library` for Gallery saves, error alerts, and `Saving…` state; never shows a share sheet unless no download handler exists.
 - `mobile/src/services/picker.ts` + screens: `pickAnyImage()` adds `DocumentPicker` fallback for all image types; `ToolScreen` shows live `Selected Images (n)` count.
@@ -347,7 +351,8 @@ Key fixes made during this phase:
 - [x] Fix physical-device LAN IP (`10.177.197.251:4000`) + firewall, and dynamic `Selected Images (n)` label.
 - [x] Fix mobile downloads (native Media Library Gallery save in EAS builds + Cloudinary `fl_attachment` direct Downloads; no share sheet).
 - [x] Fix Vercel `EROFS` serverless crash, link `nitecore-solutions/my-tools` (Root Directory `backend`), deploy live backend `https://my-tools-indol-delta.vercel.app`, verify health/tool POSTs.
-- [x] Create EAS project `@nitecore-solutions/nitecore-studio`; build & verify preview APK `f6f906a5-...` baked with the live Vercel URL.
+- [x] Create EAS project `@nitecore-solutions/nitecore-studio`; set `EXPO_PUBLIC_API_BASE_URL` in EAS env (production + preview) so `.gitignore` does not strip it from builds.
+- [x] Enforce compulsory tool fields on mobile + API; fix Vercel `pdfjs-dist` worker bundling; verify 26/26 UI tests against live Vercel backend.
 - [ ] Run `npm run build:aab` (production profile, EAS authenticated) and upload the signed AAB to Google Play Console with `play-store/` assets + your own screenshots and privacy policy.
 - [ ] Fix stale `action.endpoint` values in `backend/src/catalog.js` (21 of 26 tools; mobile ignores them).
 - [ ] Wire up rate limiting (env vars already exist) and protect `/api/history` + output URLs before scaling publicly.
