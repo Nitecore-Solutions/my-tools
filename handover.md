@@ -27,7 +27,7 @@ tool-app/
 ├─ README.md                     # overview, local run, infra Q&A
 ├─ DEPLOY.md                     # Atlas / Cloudinary / Vercel / domain / Play Store steps
 ├─ handover.md                   # this document
-├─ play-store/                   # App icon (512/1024), feature graphic (1024×500), STORE_LISTING.md
+├─ play-store/                   # App icon (512/1024), feature graphic, STORE_LISTING.md, privacy-policy.html, delete-data.html
 ├─ .gitignore                    # ignores node_modules, dist, .expo, .vercel, .env*, data/uploads, jobs.json, docs/fail-*.png, *.log
 │
 ├─ backend/
@@ -273,7 +273,7 @@ See `DEPLOY.md` for the full click-by-click guide.
      - `30ab8843-...` — LAN IP `http://10.177.197.251:4000` build (for local testing)
      - `f6f906a5-...` — superseded (EAS ignored gitignored `.env`, so it fell back to `localhost:4000`)
      - **`2909f2c8-7e82-48cd-9831-3f94a253d98a` — current installable APK** (`56fc2ba`, verified bundle contains `https://my-tools-indol-delta.vercel.app`, zero `localhost:4000`, compulsory-field validation included): https://expo.dev/artifacts/eas/FTS7ttl0RFydjC9T_D4TYdgRXSe0rJq7CsVc874yIqA.apk
-   - **Signed AAB for Google Play — BUILT & VERIFIED:** `573af406-aa9e-4946-8258-aeb69a8a2586` (production profile, commit `18ae591`, `com.nitecore.studio`, verified bundle contains `https://my-tools-indol-delta.vercel.app`, zero `localhost:4000`): https://expo.dev/artifacts/eas/ZLSrIUVj-h6fsbTNyS8aUHePgJFvI4QM2BkuSYRXNHM.aab . Play Store upload requires a $25 developer account; listing assets + copy are ready in `play-store/` (add your own phone screenshots and privacy policy URL).
+   - **Signed AAB for Google Play — BUILT & VERIFIED:** `573af406-aa9e-4946-8258-aeb69a8a2586` (production profile, commit `18ae591`, `com.nitecore.studio`, verified bundle contains `https://my-tools-indol-delta.vercel.app`, zero `localhost:4000`): https://expo.dev/artifacts/eas/ZLSrIUVj-h6fsbTNyS8aUHePgJFvI4QM2BkuSYRXNHM.aab . Play Store upload requires a $25 developer account. Listing assets/copy are in `play-store/`; privacy policy and data-deletion pages are published on the `gh-pages` GitHub Pages branch at `https://nitecore-solutions.github.io/my-tools/privacy-policy.html` and `https://nitecore-solutions.github.io/my-tools/delete-data.html` (add your own phone screenshots).
 6. **Cost/compliance caveats:** Vercel Hobby is **non-commercial** (60 s function cap); use Pro ($20/mo) for commercial use/ads and the full 300 s `maxDuration`. `/api/history` is unauthenticated and generated file URLs are public (add auth / signed URLs before public scale).
 
 ---
