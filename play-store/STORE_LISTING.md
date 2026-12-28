@@ -30,14 +30,14 @@ PHOTO & SIGNATURE TOOLS
 • Join Photo & Signature into one sheet
 • Resize photos to exact pixels, mm, cm or inches
 • Compress images to 20 KB or any KB target
-• Change image format (PNG, JPG, WEBP, GIF)
+• Change image format (JPG, PNG, WEBP, GIF, AVIF, TIFF, BMP, ICO, HEIC)
 • Passport-size photo sheet maker
 • Remove white backgrounds
 • Signature resizer (140×60 px, 15/30/50 KB)
 
 PDF TOOLS
 • Image to PDF (A4 / A5 / Letter, orientation, margins)
-• PDF to JPG / PNG / WEBP / GIF
+• PDF to JPG / PNG / WEBP / GIF / AVIF / TIFF / BMP / ICO
 • Compress PDF to 100–500 KB
 • Edit PDF with text, shapes and signatures
 • Resume Maker with 6 designs
