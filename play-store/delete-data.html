@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Delete your data — Nitecore Studio</title>
+  <style>
+    body { font-family: Arial, Helvetica, sans-serif; max-width: 780px; margin: 40px auto; padding: 0 20px; color: #1f2937; line-height: 1.6; }
+    h1 { color: #4F46E5; }
+    h2 { color: #111827; margin-top: 28px; font-size: 18px; }
+    ol li { margin-bottom: 10px; }
+    a { color: #4F46E5; }
+    footer { margin-top: 40px; color: #6b7280; font-size: 13px; }
+  </style>
+</head>
+<body>
+  <h1>Request deletion of your Nitecore Studio data</h1>
+  <p>Nitecore Studio is operated by <strong>Nitecore Solutions</strong>. You can request deletion of any data associated with your use of the app at any time.</p>
+
+  <h2>How to request deletion</h2>
+  <ol>
+    <li>Send an email to <a href="mailto:nitecoresolutions@gmail.com">nitecoresolutions@gmail.com</a> with the subject <strong>"Nitecore Studio – Data deletion request"</strong>.</li>
+    <li>Include the <strong>approximate date and time</strong> of the tool use and the <strong>tool name</strong> (for example, "Image to PDF on 26 Dec 2026"). If you have the job ID from the API response, include that too.</li>
+    <li>We will verify the request and delete the matching data within <strong>7 days</strong>, then confirm by email.</li>
+  </ol>
+
+  <h2>What data is deleted</h2>
+  <ul>
+    <li><strong>Generated output files</strong> (images and PDFs) stored in Cloudinary, including their public download URLs.</li>
+    <li><strong>Job metadata</strong> stored in MongoDB Atlas: tool ID, submitted form field values, output URLs, and timestamps.</li>
+    <li><strong>Uploaded source files</strong> processed for your request (held in memory during processing only; not stored separately).</li>
+  </ul>
+
+  <h2>Retention period and exceptions</h2>
+  <p>Data is retained until you request deletion; there is no automatic 90-day deletion. After a confirmed deletion request, we remove the data from active systems; copies in encrypted backups, if any, expire within 30 days. We do not sell your data or use it for advertising. We may retain minimal records only where required by law.</p>
+
+  <h2>More information</h2>
+  <p>See our <a href="https://nitecore-solutions.github.io/my-tools/privacy-policy.html">Privacy Policy</a> for full details of how Nitecore Studio handles data.</p>
+
+  <footer>© 2026 Nitecore Solutions · Contact: <a href="mailto:nitecoresolutions@gmail.com">nitecoresolutions@gmail.com</a></footer>
+</body>
+</html>
