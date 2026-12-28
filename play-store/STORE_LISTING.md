@@ -17,9 +17,9 @@ Phone, tablet and TV screenshots: **to be captured by you** after the app is ins
 
 ## Short description (≤ 80 characters)
 ```
-26 photo, PDF, signature & form tools in one fast, free app by Nitecore Solutions.
+26 photo, PDF, signature & form tools in one free app by Nitecore Solutions.
 ```
-(78 characters)
+(76 characters)
 
 ## Full description
 ```
