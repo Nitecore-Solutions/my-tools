@@ -273,7 +273,7 @@ See `DEPLOY.md` for the full click-by-click guide.
      - `30ab8843-...` — LAN IP `http://10.177.197.251:4000` build (for local testing)
      - `f6f906a5-...` — superseded (EAS ignored gitignored `.env`, so it fell back to `localhost:4000`)
      - **`2909f2c8-7e82-48cd-9831-3f94a253d98a` — current installable APK** (`56fc2ba`, verified bundle contains `https://my-tools-indol-delta.vercel.app`, zero `localhost:4000`, compulsory-field validation included): https://expo.dev/artifacts/eas/FTS7ttl0RFydjC9T_D4TYdgRXSe0rJq7CsVc874yIqA.apk
-   - Signed AAB for Google Play: `npm run build:aab` (`production` profile). Play Store upload requires a $25 developer account; listing assets + copy are ready in `play-store/`.
+   - **Signed AAB for Google Play — BUILT & VERIFIED:** `573af406-aa9e-4946-8258-aeb69a8a2586` (production profile, commit `18ae591`, `com.nitecore.studio`, verified bundle contains `https://my-tools-indol-delta.vercel.app`, zero `localhost:4000`): https://expo.dev/artifacts/eas/ZLSrIUVj-h6fsbTNyS8aUHePgJFvI4QM2BkuSYRXNHM.aab . Play Store upload requires a $25 developer account; listing assets + copy are ready in `play-store/` (add your own phone screenshots and privacy policy URL).
 6. **Cost/compliance caveats:** Vercel Hobby is **non-commercial** (60 s function cap); use Pro ($20/mo) for commercial use/ads and the full 300 s `maxDuration`. `/api/history` is unauthenticated and generated file URLs are public (add auth / signed URLs before public scale).
 
 ---
@@ -354,7 +354,8 @@ Key fixes made during this phase:
 - [x] Fix Vercel `EROFS` serverless crash, link `nitecore-solutions/my-tools` (Root Directory `backend`), deploy live backend `https://my-tools-indol-delta.vercel.app`, verify health/tool POSTs.
 - [x] Create EAS project `@nitecore-solutions/nitecore-studio`; set `EXPO_PUBLIC_API_BASE_URL` in EAS env (production + preview) so `.gitignore` does not strip it from builds.
 - [x] Enforce compulsory tool fields on mobile + API; fix Vercel `pdfjs-dist` worker bundling; verify 26/26 UI tests against live Vercel backend.
-- [ ] Run `npm run build:aab` (production profile, EAS authenticated) and upload the signed AAB to Google Play Console with `play-store/` assets + your own screenshots and privacy policy.
+- [x] Build & verify production signed AAB (`573af406-...`, live Vercel URL baked in).
+- [ ] Upload the AAB to Google Play Console with `play-store/` assets + your own screenshots and privacy policy.
 - [ ] Fix stale `action.endpoint` values in `backend/src/catalog.js` (21 of 26 tools; mobile ignores them).
 - [ ] Wire up rate limiting (env vars already exist) and protect `/api/history` + output URLs before scaling publicly.
 - [ ] Address non-ASCII PDF text if Hindi/regional-language documents are required.
